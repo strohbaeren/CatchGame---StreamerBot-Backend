@@ -237,6 +237,8 @@ public class CPHInline
 
             return false;
         }
+    }
+
     private int ParseTier(string tierText)
     {
         string normalized = (tierText ?? "").Trim().ToLowerInvariant();
@@ -244,7 +246,5 @@ public class CPHInline
         if (normalized == "2000" || normalized == "tier 2") return 2;
         if (normalized == "3000" || normalized == "tier 3") return 3;
         return 0;
-    }
-
     }
 }
