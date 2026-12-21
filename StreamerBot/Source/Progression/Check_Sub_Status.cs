@@ -52,19 +52,14 @@ public class CPHInline
             foreach (JProperty entry in players.Properties())
             {
                 JObject player = entry.Value as JObject;
-
                 if (player == null)
                     continue;
 
-                JObject sub =
-                    player["subscription"] as JObject;
-
+                JObject sub = player["subscription"] as JObject;
                 if (sub == null)
                     continue;
 
-                bool isSubscribed =
-                    (bool?)sub["isSubscribed"] ?? false;
-
+                bool isSubscribed = (bool?)sub["isSubscribed"] ?? false;
                 if (!isSubscribed)
                     continue;
 
@@ -72,101 +67,110 @@ public class CPHInline
 
                 try
                 {
-                    // Read the paid-through date.
-                    string paidThroughText =
-                        (string)sub["paidThroughUtc"];
+                    string paidThroughText = (string)sub["paidThroughUtc"];
+                    string lastUpdatedText = (string)sub["lastUpdatedUtc"];
+                    DateTimeOffset paidThrough = DateTimeOffset.MinValue;
+                    DateTimeOffset lastUpdated = DateTimeOffset.MinValue;
 
-                    DateTimeOffset paidThrough;
+                    bool validPaidThrough = !string.IsNullOrWhiteSpace(paidThroughText) &&
+                        DateTimeOffset.TryParse(paidThroughText, CultureInfo.InvariantCulture,
+                            DateTimeStyles.RoundtripKind, out paidThrough);
+                    bool validLastUpdated = !string.IsNullOrWhiteSpace(lastUpdatedText) &&
+                        DateTimeOffset.TryParse(lastUpdatedText, CultureInfo.InvariantCulture,
+                            DateTimeStyles.RoundtripKind, out lastUpdated);
 
-                    if (string.IsNullOrWhiteSpace(paidThroughText) ||
-                        !DateTimeOffset.TryParse(
-                            paidThroughText,
-                            CultureInfo.InvariantCulture,
-                            DateTimeStyles.RoundtripKind,
-                            out paidThrough))
+                    bool needsRefresh = (bool?)sub["paidThroughNeedsRefresh"] ?? false;
+                    bool isBroadcaster = (bool?)player["isBroadcaster"] ?? false;
+
+                    // Older imported player records may have lifetime subscription
+                    // seconds but no live-accrual timestamps. Preserve that history
+                    // and establish a one-month provisional window instead of
+                    // silently disabling live accrual or resetting the stored total.
+                    if (!validPaidThrough || !validLastUpdated)
                     {
-                        skippedPlayers++;
-
-                        CPH.LogInfo(
-                            "Missing or invalid paid-through date; " +
-                            "preserving player " + entry.Name
-                        );
-
+                        sub["lastUpdatedUtc"] = now.ToString("o", CultureInfo.InvariantCulture);
+                        sub["paidThroughUtc"] = now.AddMonths(1).ToString("o", CultureInfo.InvariantCulture);
+                        sub["paidThroughNeedsRefresh"] = true;
+                        changed = true;
+                        activePlayers++;
+                        CPH.LogInfo("Legacy subscription accrual initialized | " + entry.Name +
+                            " | Stored lifetime preserved | Tier: " + ((int?)sub["currentTier"] ?? 0));
                         continue;
                     }
 
                     paidThrough = paidThrough.ToUniversalTime();
+                    lastUpdated = lastUpdated.ToUniversalTime();
 
-                    // Read the last time tenure was updated.
-                    string lastUpdatedText =
-                        (string)sub["lastUpdatedUtc"];
+                    long lifetimeSeconds = Math.Max(0L, (long?)sub["lifetimeSeconds"] ?? 0L);
 
-                    DateTimeOffset lastUpdated;
-
-                    if (string.IsNullOrWhiteSpace(lastUpdatedText) ||
-                        !DateTimeOffset.TryParse(
-                            lastUpdatedText,
-                            CultureInfo.InvariantCulture,
-                            DateTimeStyles.RoundtripKind,
-                            out lastUpdated))
+                    // A provisional legacy window is renewed only after a live
+                    // Twitch subscription check. Broadcaster records are exempt
+                    // because Twitch does not allow a broadcaster to subscribe to
+                    // their own channel; this also preserves deliberately seeded
+                    // broadcaster test profiles.
+                    if (now >= paidThrough && needsRefresh)
                     {
-                        skippedPlayers++;
+                        bool stillSubscribed = isBroadcaster;
+                        string liveTier = "";
 
-                        CPH.LogInfo(
-                            "Missing or invalid last update; " +
-                            "preserving player " + entry.Name
-                        );
+                        if (!isBroadcaster)
+                        {
+                            stillSubscribed = CPH.TwitchIsUserSubscribed(entry.Name, out liveTier);
+                        }
+
+                        if (stillSubscribed)
+                        {
+                            if (now > lastUpdated)
+                                lifetimeSeconds += (long)(now - lastUpdated).TotalSeconds;
+
+                            int parsedTier = ParseTier(liveTier);
+                            if (parsedTier > 0)
+                                sub["currentTier"] = parsedTier;
+
+                            sub["lifetimeSeconds"] = lifetimeSeconds;
+                            sub["lastUpdatedUtc"] = now.ToString("o", CultureInfo.InvariantCulture);
+                            sub["paidThroughUtc"] = now.AddMonths(1).ToString("o", CultureInfo.InvariantCulture);
+                            sub["paidThroughNeedsRefresh"] = true;
+                            activePlayers++;
+                            changed = true;
+                            CPH.LogInfo("Legacy subscription window refreshed | " + entry.Name +
+                                " | Tier: " + ((int?)sub["currentTier"] ?? 0));
+                        }
+                        else
+                        {
+                            // Keep lifetimeSeconds intact; only the active status ends.
+                            sub["isSubscribed"] = false;
+                            sub["currentTier"] = 0;
+                            sub["lastUpdatedUtc"] = paidThrough.ToString("o", CultureInfo.InvariantCulture);
+                            expiredPlayers++;
+                            changed = true;
+                            CPH.LogInfo("Subscription expired after live verification | " + entry.Name);
+                        }
 
                         continue;
                     }
 
-                    lastUpdated = lastUpdated.ToUniversalTime();
-
-                    long lifetimeSeconds =
-                        (long?)sub["lifetimeSeconds"] ?? 0;
-                    // One cumulative tenure total covers all paid tiers. The active tier
-                    // selects the applicable multiplier table; it does not have its own counter.
-                    sub.Remove("tierSeconds");
-                    sub.Remove("currentTierStartedUtc");
-
-
-                    // Never accrue beyond the paid-through date.
-                    DateTimeOffset accrualEnd =
-                        now < paidThrough ? now : paidThrough;
-
+                    // Normal paid periods are accrued only up to their paid-through date.
+                    DateTimeOffset accrualEnd = now < paidThrough ? now : paidThrough;
                     if (accrualEnd > lastUpdated)
                     {
-                        long elapsedSeconds =
-                            (long)(accrualEnd - lastUpdated).TotalSeconds;
-
+                        long elapsedSeconds = (long)(accrualEnd - lastUpdated).TotalSeconds;
                         if (elapsedSeconds > 0)
-                        {
                             lifetimeSeconds += elapsedSeconds;
 
-                        }
-
                         sub["lifetimeSeconds"] = lifetimeSeconds;
-                        sub["lastUpdatedUtc"] = accrualEnd.ToString("o");
-
+                        sub["lastUpdatedUtc"] = accrualEnd.ToString("o", CultureInfo.InvariantCulture);
                         changed = true;
                     }
 
-                    // Expire only when the locally recorded paid period ends.
                     if (now >= paidThrough)
                     {
                         sub["isSubscribed"] = false;
                         sub["currentTier"] = 0;
-
-
-                        // Ensure the final update time is the expiry time.
-                        sub["lastUpdatedUtc"] = paidThrough.ToString("o");
-
+                        sub["lastUpdatedUtc"] = paidThrough.ToString("o", CultureInfo.InvariantCulture);
                         expiredPlayers++;
                         changed = true;
-
-                        CPH.LogInfo(
-                            "Subscription expired: " + entry.Name
-                        );
+                        CPH.LogInfo("Subscription expired: " + entry.Name);
                     }
                     else
                     {
@@ -176,12 +180,7 @@ public class CPHInline
                 catch (Exception playerException)
                 {
                     skippedPlayers++;
-
-                    CPH.LogInfo(
-                        "Subscription check failed for " +
-                        entry.Name + ": " +
-                        playerException.Message
-                    );
+                    CPH.LogInfo("Subscription check failed for " + entry.Name + ": " + playerException.Message);
                 }
             }
 
@@ -214,5 +213,14 @@ public class CPHInline
 
             return false;
         }
+    private int ParseTier(string tierText)
+    {
+        string normalized = (tierText ?? "").Trim().ToLowerInvariant();
+        if (normalized == "1000" || normalized == "tier 1" || normalized == "prime") return 1;
+        if (normalized == "2000" || normalized == "tier 2") return 2;
+        if (normalized == "3000" || normalized == "tier 3") return 3;
+        return 0;
+    }
+
     }
 }
