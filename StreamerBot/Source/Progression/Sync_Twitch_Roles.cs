@@ -439,8 +439,8 @@ public class CPHInline
     {
         string primaryText = (string)data[primaryField];
         string lowerText = (string)data[lowerField];
-        DateTimeOffset primary;
-        DateTimeOffset lower;
+        DateTimeOffset primary = DateTimeOffset.MinValue;
+        DateTimeOffset lower = DateTimeOffset.MinValue;
 
         bool hasPrimary = !string.IsNullOrWhiteSpace(primaryText) &&
             DateTimeOffset.TryParse(primaryText, out primary);
