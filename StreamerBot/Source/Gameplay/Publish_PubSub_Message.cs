@@ -85,8 +85,13 @@ public class CPHInline
             if (File.Exists(throttlePath))
                 long.TryParse(File.ReadAllText(throttlePath).Trim(), out lastSent);
             long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            int wait = (int)(1100L - (now - lastSent));
-            if (lastSent > 0L && wait > 0) Thread.Sleep(wait);
+            if (lastSent > 0L)
+            {
+                long elapsed = now - lastSent;
+                if (elapsed < 0L) elapsed = 0L;
+                if (elapsed < 1100L)
+                    Thread.Sleep((int)(1100L - elapsed));
+            }
 
             now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             JObject jwtHeader = new JObject { ["alg"] = "HS256", ["typ"] = "JWT" };
