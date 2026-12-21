@@ -84,6 +84,17 @@ public class CPHInline
                 if (string.IsNullOrWhiteSpace(id))
                     continue;
 
+                // The broadcaster is tracked as a distinct rank, not as a moderator.
+                // Twitch's moderator lookup can include the broadcaster, so exclude
+                // that ID from moderator tenure while retaining broadcaster status.
+                if (string.Equals(
+                    id,
+                    broadcasterId,
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
                 modIds.Add(id);
 
                 GetOrCreatePlayer(
