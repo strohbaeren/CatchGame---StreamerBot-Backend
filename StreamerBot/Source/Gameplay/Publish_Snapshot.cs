@@ -35,6 +35,25 @@ public class CPHInline
 
             JObject root = JObject.Parse(File.ReadAllText(playersPath));
             JObject config = JObject.Parse(File.ReadAllText(configPath));
+            JObject pubsubSettings = config["extensionPubSub"] as JObject;
+            if (pubsubSettings == null)
+            {
+                config["extensionPubSub"] = new JObject
+                {
+                    ["enabled"] = false,
+                    ["clientId"] = "",
+                    ["ownerUserId"] = "",
+                    ["broadcasterId"] = "",
+                    ["sharedSecretBase64"] = ""
+                };
+                File.Copy(configPath, configPath + ".bak", true);
+                File.WriteAllText(configPath, config.ToString());
+                CPH.LogInfo("Catch Game PubSub settings were added to config.json. Add your private Twitch Extension credentials and set enabled to true.");
+                return true;
+            }
+            if (!ReadBool(pubsubSettings["enabled"]))
+                return true;
+
             JObject players = root["players"] as JObject;
             if (players == null)
             {
