@@ -93,7 +93,8 @@ public class CPHInline
                     ["twitchUserId"] = row["twitchUserId"],
                     ["displayName"] = row["displayName"],
                     ["rarityPoints"] = row["rarityPoints"],
-                    ["uniqueCollectibles"] = row["uniqueCollectibles"]
+                    ["uniqueCollectibles"] = row["uniqueCollectibles"],
+                    ["uniquePeople"] = row["uniquePeople"]
                 });
             }
 
@@ -156,14 +157,16 @@ public class CPHInline
             if (player == null) continue;
             JArray collection = player["collection"] as JArray;
             double points = 0.0;
-            int uniqueCollectibles = 0;
+            int uniqueCollectibles = collection == null ? 0 : collection.Count;
+            HashSet<string> uniquePeople = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (collection != null)
             {
-                uniqueCollectibles = collection.Count;
                 foreach (JToken itemToken in collection)
                 {
                     JObject item = itemToken as JObject;
                     if (item == null) continue;
+                    string targetId = (string)item["targetUserId"] ?? (string)item["username"] ?? "";
+                    if (!string.IsNullOrWhiteSpace(targetId)) uniquePeople.Add(targetId);
                     double odds = ReadDouble(item["combinedOddsDenominator"], 0.0);
                     if (odds <= 0.0 || double.IsNaN(odds) || double.IsInfinity(odds))
                         odds = ReadDouble(item["baseOddsDenominator"], 0.0);
@@ -176,7 +179,8 @@ public class CPHInline
                 ["twitchUserId"] = (string)player["twitchUserId"] ?? entry.Name,
                 ["displayName"] = (string)player["displayName"] ?? (string)player["username"] ?? entry.Name,
                 ["rarityPoints"] = points,
-                ["uniqueCollectibles"] = uniqueCollectibles
+                ["uniqueCollectibles"] = uniqueCollectibles,
+                ["uniquePeople"] = uniquePeople.Count
             });
         }
 
