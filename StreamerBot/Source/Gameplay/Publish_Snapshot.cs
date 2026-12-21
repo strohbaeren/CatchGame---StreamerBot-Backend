@@ -75,7 +75,7 @@ public class CPHInline
                     ["rankName"] = GetRankName(player, config, now),
                     ["activeTrait"] = GetTraitName(player["activeTrait"]),
                     ["traitTier"] = GetTraitTier(GetTraitName(player["activeTrait"]), config),
-                    ["traitLastRolledUtc"] = player["traitLastRolledUtc"] == null ? JValue.CreateNull() : player["traitLastRolledUtc"].DeepClone(),
+                    ["traitLastRolledUtc"] = player["lastTraitRollUtc"] == null ? JValue.CreateNull() : player["lastTraitRollUtc"].DeepClone(),
                     ["leaderboardRank"] = leaderboardRank,
                     ["collection"] = BuildPublicCollection(player["collection"] as JArray)
                 };
