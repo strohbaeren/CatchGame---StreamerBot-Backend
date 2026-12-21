@@ -648,7 +648,9 @@ public class CPHInline
         // The configured table defines early progression. After its final row,
         // levels continue every five successful catches with +0.01 (one percentage
         // point) per level. Values are fractional bonuses: 0.30 means +30%.
-        if (selected == rows[rows.Count - 1] && successfulCatches > lastThreshold)
+        JObject lastRow = rows[rows.Count - 1] as JObject;
+        int configuredLastLevel = lastRow == null ? lastLevel : (int)Math.Max(1L, ReadLong(lastRow["level"]));
+        if (lastLevel == configuredLastLevel && successfulCatches > lastThreshold)
         {
             long extraLevels = (successfulCatches - lastThreshold) / 5L;
             luck += extraLevels * 0.01;
