@@ -81,6 +81,20 @@ public class CPHInline
                 string playerId = (string)player["twitchUserId"] ?? entry.Name;
                 int leaderboardRank = leaderboardRanks.ContainsKey(playerId) ? leaderboardRanks[playerId] : 0;
 
+                // Reuse the exact authoritative calculator used by !catch so the
+                // profile's difficulty and success percentage cannot drift.
+                double catchDifficulty = 1.0;
+                double catchChancePercent = -1.0;
+                CPH.SetArgument("targetUserId", entry.Name);
+                CPH.SetArgument("targetUsername", (string)player["username"] ?? "");
+                CPH.SetArgument("catchSilentCalculation", true);
+                if (CPH.RunAction("CatchGame - Calculate Catch Difficulty", true))
+                {
+                    CPH.TryGetArg("catchDifficultyMultiplier", out catchDifficulty);
+                    CPH.TryGetArg("catchChancePercent", out catchChancePercent);
+                }
+                CPH.SetArgument("catchSilentCalculation", false);
+
                 JObject publicProfile = new JObject
                 {
                     ["twitchUserId"] = playerId,
@@ -98,6 +112,8 @@ public class CPHInline
                     ["catchesUntilNextLevel"] = progress["catchesUntilNextLevel"],
                     ["progressPercent"] = progress["progressPercent"],
                     ["nextLevel"] = progress["nextLevel"],
+                    ["catchDifficultyMultiplier"] = catchDifficulty,
+                    ["catchChancePercent"] = catchChancePercent,
                     ["rankName"] = GetRankName(player, config, now),
                     ["activeTrait"] = GetTraitName(player["activeTrait"]),
                     ["traitTier"] = GetTraitTier(GetTraitName(player["activeTrait"]), config),
