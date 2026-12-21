@@ -11,6 +11,8 @@ using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text;
+using System.IO.Compression;
 using Newtonsoft.Json.Linq;
 
 public class CPHInline
@@ -133,16 +135,43 @@ public class CPHInline
                 ["events"] = publicEvents,
                 ["publicConfig"] = publicConfig
             };
-            JObject envelope = new JObject
+            byte[] snapshotBytes = Encoding.UTF8.GetBytes(snapshot.ToString(Newtonsoft.Json.Formatting.None));
+            byte[] compressedBytes;
+            using (MemoryStream output = new MemoryStream())
             {
-                ["event"] = "CatchGameSnapshot",
-                ["data"] = snapshot
-            };
+                using (GZipStream gzip = new GZipStream(output, CompressionMode.Compress, true))
+                    gzip.Write(snapshotBytes, 0, snapshotBytes.Length);
+                compressedBytes = output.ToArray();
+            }
 
-            CPH.WebsocketBroadcastJson(envelope.ToString(Newtonsoft.Json.Formatting.None));
-            CPH.LogInfo("Catch Game snapshot sent to local relay | Players: " + publicPlayers.Count +
+            string encodedSnapshot = Convert.ToBase64String(compressedBytes);
+            const int chunkSize = 2800;
+            int chunkTotal = (int)Math.Ceiling(encodedSnapshot.Length / (double)chunkSize);
+            for (int chunkIndex = 0; chunkIndex < chunkTotal; chunkIndex++)
+            {
+                int start = chunkIndex * chunkSize;
+                int length = Math.Min(chunkSize, encodedSnapshot.Length - start);
+                JObject chunk = new JObject
+                {
+                    ["kind"] = "catchgame.snapshot.chunk",
+                    ["snapshotId"] = (string)snapshot["snapshotId"],
+                    ["index"] = chunkIndex,
+                    ["total"] = chunkTotal,
+                    ["encoding"] = "gzip+base64",
+                    ["data"] = encodedSnapshot.Substring(start, length)
+                };
+                CPH.SetArgument("pubsubMessage", chunk.ToString(Newtonsoft.Json.Formatting.None));
+                if (!CPH.RunAction("CatchGame - Publish PubSub Message", true))
+                {
+                    CPH.LogWarn("Catch Game snapshot stopped: Twitch PubSub chunk " +
+                        (chunkIndex + 1) + " of " + chunkTotal + " failed.");
+                    return false;
+                }
+            }
+
+            CPH.LogInfo("Catch Game snapshot published through Twitch Extension PubSub | Players: " + publicPlayers.Count +
                 " | Leaderboard entries: " + publicLeaderboard.Count +
-                " | Recent events: " + publicEvents.Count);
+                " | Recent events: " + publicEvents.Count + " | Chunks: " + chunkTotal);
             return true;
         }
         catch (Exception ex)
