@@ -447,9 +447,14 @@ public class CPHInline
                 ["data"] = data
             };
 
-            // The local broadcaster relay listens for this event and forwards
-            // display-only updates to Twitch Extension PubSub.
-            CPH.WebsocketBroadcastJson(envelope.ToString(Newtonsoft.Json.Formatting.None));
+            JObject pubsubMessage = new JObject
+            {
+                ["kind"] = "catchgame.event",
+                ["data"] = data
+            };
+            CPH.SetArgument("pubsubMessage", pubsubMessage.ToString(Newtonsoft.Json.Formatting.None));
+            if (!CPH.RunAction("CatchGame - Publish PubSub Message", true))
+                CPH.LogWarn("Catch Game event was saved, but Twitch PubSub delivery failed.");
         }
         catch (Exception ex)
         {
