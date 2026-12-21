@@ -150,7 +150,7 @@ assert abs((1.0 / (base_rates["Just_"] / 100.0)) - 2000.0) < 1e-9
 assert defaults["catcherProgression"][-1]["mutationLuck"] == 0.31
 
 print("PASS: 1.2.0 package structure, action IDs, commands, queues, and source manifest")
-print("PASS: 65 C# source blocks match the embedded package byte-for-byte")
+print("PASS: 66 C# source blocks match the embedded package byte-for-byte")
 print("PASS: setup command IDs and command triggers resolve")
 print("PASS: finalized rank multipliers, trait tiers, mutation rates, and progression defaults")
 print("PASS: server-side catch calculation, mutation luck, Critical Just_ exception, and snapshot publisher")
