@@ -160,7 +160,7 @@ public class CPHInline
             }
 
             string catcherTrait = NormalizeTrait(GetTraitName(catcher["activeTrait"]));
-            double mutationLuckPercent = GetMutationLuckPercent(catcher, config);
+            double mutationLuckBonus = GetMutationLuckBonus(catcher, config);
 
             string targetNameForChat = !string.IsNullOrWhiteSpace(targetDisplayName)
                 ? targetDisplayName
@@ -229,7 +229,7 @@ public class CPHInline
                     double traitMultiplier = GetCombinedMutationTraitMultiplier(
                         targetTrait, catcherTrait, mutation, traitMutationConfig, catcherTraitMutationConfig
                     );
-                    double luckMultiplier = mutation == "Just_" ? 1.0 : 1.0 + (mutationLuckPercent / 100.0);
+                    double luckMultiplier = mutation == "Just_" ? 1.0 : 1.0 + mutationLuckBonus;
                     double adjustedChance = mutation == "Just_" && catcherTrait == "Critical"
                         ? 5.0
                         : Math.Max(0.0, Math.Min(100.0, baseChance * traitMultiplier * luckMultiplier));
@@ -324,7 +324,7 @@ public class CPHInline
             CPH.SetArgument("catchSuccess", true);
             CPH.SetArgument("catcherSuccessfulCatches", successfulCatches + 1);
             CPH.SetArgument("catchMutations", string.Join(",", rolledMutations.ToArray()));
-            CPH.SetArgument("catchMutationLuckPercent", mutationLuckPercent);
+            CPH.SetArgument("catchMutationLuckPercent", mutationLuckBonus * 100.0);
             CPH.SetArgument("catchBaseOddsDenominator", baseOddsDenominator);
             CPH.SetArgument("catchCombinedOddsDenominator", combinedOddsDenominator);
             CPH.SetArgument("catchCombinedChancePercent", combinedChancePercent);
@@ -346,7 +346,7 @@ public class CPHInline
                 " | Target: " + targetNameForChat +
                 " | Base chance: " + FormatPercent(catchChancePercent) + "%" +
                 " | Mutations: " + (rolledMutations.Count == 0 ? "None" : string.Join(" + ", rolledMutations.ToArray())) +
-                " | Mutation luck: " + mutationLuckPercent.ToString("0.########", CultureInfo.InvariantCulture) + "%"
+                " | Mutation luck: " + (mutationLuckBonus * 100.0).ToString("0.########", CultureInfo.InvariantCulture) + "%"
                 " | Combined odds denominator: " + FormatOddsDenominator(combinedOddsDenominator) +
                 " | Collection update: " + collectionUpdate +
                 " | Unique collection count: " + collection.Count +
@@ -624,7 +624,7 @@ public class CPHInline
         return "";
     }
 
-    private double GetMutationLuckPercent(JObject catcher, JObject config)
+    private double GetMutationLuckBonus(JObject catcher, JObject config)
     {
         long successfulCatches = Math.Max(0L, ReadLong(catcher == null ? null : catcher["successfulCatches"]));
         JArray rows = config == null ? null : config["catcherProgression"] as JArray;
@@ -646,8 +646,8 @@ public class CPHInline
         int lastLevel = (int)Math.Max(1L, ReadLong(selected["level"]));
 
         // The configured table defines early progression. After its final row,
-        // levels continue every five successful catches with +0.01 percentage
-        // points per level, matching the extension engine's progression rule.
+        // levels continue every five successful catches with +0.01 (one percentage
+        // point) per level. Values are fractional bonuses: 0.30 means +30%.
         if (selected == rows[rows.Count - 1] && successfulCatches > lastThreshold)
         {
             long extraLevels = (successfulCatches - lastThreshold) / 5L;
