@@ -83,7 +83,7 @@ public class CPHInline
             }
 
             JArray publicLeaderboard = new JArray();
-            int topCount = Math.Min(3, leaderboardRows.Count);
+            int topCount = Math.Min(10, leaderboardRows.Count);
             for (int i = 0; i < topCount; i++)
             {
                 JObject row = leaderboardRows[i];
