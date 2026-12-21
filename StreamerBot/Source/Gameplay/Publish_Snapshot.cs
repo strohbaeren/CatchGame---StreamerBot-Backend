@@ -70,6 +70,13 @@ public class CPHInline
                 if (id.Length > 0) leaderboardRanks[id] = i + 1;
             }
 
+            double priorCatchChancePercent = -1.0;
+            bool hadPriorCatchChancePercent = CPH.TryGetArg("catchChancePercent", out priorCatchChancePercent);
+            string priorTargetUserId = "";
+            string priorTargetUsername = "";
+            bool hadPriorTargetUserId = CPH.TryGetArg("targetUserId", out priorTargetUserId);
+            bool hadPriorTargetUsername = CPH.TryGetArg("targetUsername", out priorTargetUsername);
+
             JArray publicPlayers = new JArray();
             foreach (JProperty entry in players.Properties())
             {
@@ -123,6 +130,12 @@ public class CPHInline
                 };
                 publicPlayers.Add(publicProfile);
             }
+
+            // Do not leak the per-player calculator arguments back into the caller
+            // (for example, the catch command that requested this snapshot).
+            CPH.SetArgument("catchChancePercent", hadPriorCatchChancePercent ? priorCatchChancePercent : -1.0);
+            CPH.SetArgument("targetUserId", hadPriorTargetUserId ? priorTargetUserId : "");
+            CPH.SetArgument("targetUsername", hadPriorTargetUsername ? priorTargetUsername : "");
 
             JArray publicLeaderboard = new JArray();
             int topCount = Math.Min(10, leaderboardRows.Count);
