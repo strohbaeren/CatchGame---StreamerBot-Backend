@@ -364,6 +364,10 @@ public class CPHInline
             PublishCatchGameEvent("catch", catcherId, catcherDisplay, resolvedTargetId,
                 targetNameForChat, rarityTier, rolledMutations, combinedOddsDenominator);
 
+            // Publish the refreshed profile, collection, and leaderboard after a successful catch.
+            // Failed catches only change the activity feed, which is already sent as a live event.
+            if (!testMode) CPH.RunAction("CatchGame - Publish Snapshot", true);
+
             CPH.SetArgument("catchSuccess", true);
             CPH.SetArgument("catcherSuccessfulCatches", successfulCatches + 1);
             CPH.SetArgument("catchMutations", string.Join(",", rolledMutations.ToArray()));
