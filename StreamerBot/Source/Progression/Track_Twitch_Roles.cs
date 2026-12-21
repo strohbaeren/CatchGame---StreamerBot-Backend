@@ -49,6 +49,7 @@ public class CPHInline
                 bool active = eventName == "TwitchModeratorAdded";
                 bool isBroadcaster = ReadBool(player["isBroadcaster"]) || ReadBool(moderator["isBroadcaster"]);
                 bool isHeadModerator = ReadBool(moderator["isHeadModerator"]);
+                moderator["isBroadcaster"] = isBroadcaster;
                 moderator["isModerator"] = active && !isBroadcaster;
                 UpdateTenure(moderator, "moderatorTenureActive", "moderatorSeconds", "moderatorStartedUtc", "moderatorLastUpdatedUtc",
                     active || isHeadModerator || isBroadcaster, now);
@@ -111,6 +112,7 @@ public class CPHInline
                     JObject player = GetOrCreatePlayer(players, userId, username, displayName, now);
                     JObject moderator = player["moderator"] as JObject;
                     bool isBroadcaster = ReadBool(player["isBroadcaster"]) || ReadBool(moderator["isBroadcaster"]);
+                    moderator["isBroadcaster"] = isBroadcaster;
                     moderator["isHeadModerator"] = active;
                     UpdateTenure(moderator, "headModeratorTenureActive", "headModeratorSeconds", "headModeratorStartedUtc", "headModeratorLastUpdatedUtc",
                         active || isBroadcaster, now);
@@ -142,6 +144,7 @@ public class CPHInline
                 // broadcaster is not labelled as a Moderator, but still earns
                 // the cumulative Moderator tenure.
                 bool isBroadcaster = ReadBool(player["isBroadcaster"]) || ReadBool(mod["isBroadcaster"]);
+                mod["isBroadcaster"] = isBroadcaster;
                 mod["isModerator"] = !isBroadcaster;
                 UpdateTenure(mod, "moderatorTenureActive", "moderatorSeconds", "moderatorStartedUtc", "moderatorLastUpdatedUtc", true, now);
                 long reportedSeconds = (long)(months * 30.436875 * 24 * 60 * 60);
@@ -296,8 +299,8 @@ public class CPHInline
     {
         string primaryText = (string)data[primaryField];
         string lowerText = (string)data[lowerField];
-        DateTimeOffset primary;
-        DateTimeOffset lower;
+        DateTimeOffset primary = DateTimeOffset.MinValue;
+        DateTimeOffset lower = DateTimeOffset.MinValue;
         bool hasPrimary = !string.IsNullOrWhiteSpace(primaryText) && DateTimeOffset.TryParse(primaryText, out primary);
         bool hasLower = !string.IsNullOrWhiteSpace(lowerText) && DateTimeOffset.TryParse(lowerText, out lower);
         if (!hasPrimary && hasLower)
