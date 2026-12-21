@@ -142,6 +142,7 @@ public class CPHInline
 
             JObject config = JObject.Parse(File.ReadAllText(configPath));
             JObject commandConfig = config["catchCommand"] as JObject;
+            bool announceFailedCatches = ReadBool(commandConfig == null ? null : commandConfig["announceFailedCatches"]);
             string targetTrait = NormalizeTrait(GetTraitName(target["activeTrait"]));
             JObject mutationChanceConfig = commandConfig == null ? null : commandConfig["mutationChancePercent"] as JObject;
             JObject traitMutationConfig = commandConfig == null ? null : commandConfig["traitMutationMultipliers"] as JObject;
@@ -184,7 +185,7 @@ public class CPHInline
                 CPH.SetArgument("catchMessage", failureMessage);
                 if (testMode)
                     CPH.LogInfo("CATCH TEST MESSAGE: " + failureMessage);
-                else
+                else if (announceFailedCatches)
                     CPH.SendMessage(failureMessage, true, true);
                 CPH.LogInfo(
                     "Catch failed | Catcher: " + catcherDisplay +
