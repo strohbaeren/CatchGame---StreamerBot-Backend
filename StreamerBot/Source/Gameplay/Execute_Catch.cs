@@ -390,7 +390,7 @@ public class CPHInline
                 " | Base chance: " + FormatPercent(catchChancePercent) + "%" +
                 " | Mutations: " + (rolledMutations.Count == 0 ? "None" : string.Join(" + ", rolledMutations.ToArray())) +
                 " | Mutation luck: " + (mutationLuckBonus * 100.0).ToString("0.########", CultureInfo.InvariantCulture) + "%"
-                " | Combined odds denominator: " + FormatOddsDenominator(combinedOddsDenominator) +
+                + " | Combined odds denominator: " + FormatOddsDenominator(combinedOddsDenominator) +
                 " | Collection update: " + collectionUpdate +
                 " | Unique collection count: " + collection.Count +
                 " | Target trait: " + (string.IsNullOrWhiteSpace(targetTrait) ? "None" : targetTrait) +
@@ -676,6 +676,13 @@ public class CPHInline
         if (!CPH.TryGetArg(name, out value) || value == null) return fallback;
         bool parsed;
         return bool.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), out parsed) ? parsed : fallback;
+    }
+
+    private bool ReadBool(JToken token)
+    {
+        if (token == null) return false;
+        bool value;
+        return bool.TryParse(token.ToString(), out value) && value;
     }
 
     private double GetNumberArg(string name, double fallback)
