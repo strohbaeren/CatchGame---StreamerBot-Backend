@@ -120,12 +120,11 @@ assert "TwitchDeleteChatMessage" in execute_catch
 assert '["deleteCatchCommandMessages"]' in execute_catch
 assert "Catch chance:" not in execute_catch
 
-# Catch chance, public snapshot, and local relay events are server-generated.
+# Catch chance, public snapshots, and PubSub messages are server-generated.
 difficulty = (ROOT / "StreamerBot/Source/Gameplay/Calculate_Catch_Difficulty.cs").read_text(encoding="utf-8")
 assert "0.03426" in difficulty
 snapshot_source = (ROOT / "StreamerBot/Source/Gameplay/Publish_Snapshot.cs").read_text(encoding="utf-8")
 assert '["type"] = "snapshot"' in snapshot_source
-assert '["event"] = "CatchGameSnapshot"' in snapshot_source
 assert "mutationLuckMultiplier" in snapshot_source
 assert "uniquePeople" in snapshot_source
 assert "CatchGame - Publish PubSub Message" in snapshot_source
