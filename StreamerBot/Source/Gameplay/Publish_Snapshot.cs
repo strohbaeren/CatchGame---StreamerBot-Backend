@@ -62,7 +62,8 @@ public class CPHInline
             }
 
             DateTimeOffset now = DateTimeOffset.UtcNow;
-            List<JObject> leaderboardRows = BuildLeaderboard(players);
+            Dictionary<string, JObject> twitchProfiles = BuildTwitchProfiles(players);
+            List<JObject> leaderboardRows = BuildLeaderboard(players, twitchProfiles);
             Dictionary<string, int> leaderboardRanks = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             for (int i = 0; i < leaderboardRows.Count; i++)
             {
@@ -87,6 +88,7 @@ public class CPHInline
                 JObject collectionSummary = GetCollectionSummary(player["collection"] as JArray);
                 string playerId = (string)player["twitchUserId"] ?? entry.Name;
                 int leaderboardRank = leaderboardRanks.ContainsKey(playerId) ? leaderboardRanks[playerId] : 0;
+                JObject twitchProfile = twitchProfiles.ContainsKey(playerId) ? twitchProfiles[playerId] : null;
 
                 // Reuse the exact authoritative calculator used by !catch so the
                 // profile's difficulty and success percentage cannot drift.
@@ -105,8 +107,9 @@ public class CPHInline
                 JObject publicProfile = new JObject
                 {
                     ["twitchUserId"] = playerId,
-                    ["username"] = (string)player["username"] ?? "",
-                    ["displayName"] = (string)player["displayName"] ?? (string)player["username"] ?? "",
+                    ["username"] = twitchProfile == null ? (string)player["username"] ?? "" : (string)twitchProfile["username"] ?? (string)player["username"] ?? "",
+                    ["displayName"] = twitchProfile == null ? (string)player["displayName"] ?? (string)player["username"] ?? "" : (string)twitchProfile["displayName"] ?? (string)player["displayName"] ?? (string)player["username"] ?? "",
+                    ["profileImageUrl"] = twitchProfile == null ? "" : (string)twitchProfile["profileImageUrl"] ?? "",
                     ["successfulCatches"] = Math.Max(0L, ReadLong(player["successfulCatches"])),
                     ["collectionCount"] = collectionSummary["collectionCount"],
                     ["uniquePlayersCount"] = collectionSummary["uniquePlayersCount"],
@@ -126,7 +129,7 @@ public class CPHInline
                     ["traitTier"] = GetTraitTier(GetTraitName(player["activeTrait"]), config),
                     ["traitLastRolledUtc"] = player["lastTraitRollUtc"] == null ? JValue.CreateNull() : player["lastTraitRollUtc"].DeepClone(),
                     ["leaderboardRank"] = leaderboardRank,
-                    ["collection"] = BuildPublicCollection(player["collection"] as JArray)
+                    ["collection"] = BuildPublicCollection(player["collection"] as JArray, twitchProfiles)
                 };
                 publicPlayers.Add(publicProfile);
             }
@@ -147,6 +150,8 @@ public class CPHInline
                     ["rank"] = i + 1,
                     ["twitchUserId"] = row["twitchUserId"],
                     ["displayName"] = row["displayName"],
+                    ["username"] = row["username"],
+                    ["profileImageUrl"] = row["profileImageUrl"],
                     ["rarityPoints"] = row["rarityPoints"],
                     ["uniqueCollectibles"] = row["uniqueCollectibles"],
                     ["uniquePeople"] = row["uniquePeople"]
@@ -229,7 +234,46 @@ public class CPHInline
         }
     }
 
-    private List<JObject> BuildLeaderboard(JObject players)
+    private Dictionary<string, JObject> BuildTwitchProfiles(JObject players)
+    {
+        Dictionary<string, JObject> profiles = new Dictionary<string, JObject>(StringComparer.OrdinalIgnoreCase);
+        HashSet<string> userIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (JProperty entry in players.Properties())
+        {
+            JObject player = entry.Value as JObject;
+            if (player == null) continue;
+            string playerId = (string)player["twitchUserId"] ?? entry.Name;
+            if (!string.IsNullOrWhiteSpace(playerId)) userIds.Add(playerId);
+            JArray collection = player["collection"] as JArray;
+            if (collection == null) continue;
+            foreach (JToken token in collection)
+            {
+                JObject item = token as JObject;
+                string targetId = item == null ? "" : (string)item["targetUserId"] ?? "";
+                if (!string.IsNullOrWhiteSpace(targetId)) userIds.Add(targetId);
+            }
+        }
+        foreach (string userId in userIds)
+        {
+            try
+            {
+                var userInfo = CPH.TwitchGetExtendedUserInfoById(userId);
+                if (userInfo == null) continue;
+                profiles[userId] = new JObject
+                {
+                    ["username"] = userInfo.UserLogin ?? "",
+                    ["displayName"] = userInfo.UserName ?? userInfo.UserLogin ?? "",
+                    ["profileImageUrl"] = userInfo.ProfileImageUrl ?? ""
+                };
+            }
+            catch (Exception ex)
+            {
+                CPH.LogWarn("Catch Game could not load Twitch profile details for user " + userId + ": " + ex.Message);
+            }
+        }
+        return profiles;
+    }
+    private List<JObject> BuildLeaderboard(JObject players, Dictionary<string, JObject> twitchProfiles)
     {
         List<JObject> rows = new List<JObject>();
         foreach (JProperty entry in players.Properties())
@@ -255,10 +299,14 @@ public class CPHInline
                         points += odds;
                 }
             }
+            string playerId = (string)player["twitchUserId"] ?? entry.Name;
+            JObject twitchProfile = twitchProfiles.ContainsKey(playerId) ? twitchProfiles[playerId] : null;
             rows.Add(new JObject
             {
-                ["twitchUserId"] = (string)player["twitchUserId"] ?? entry.Name,
-                ["displayName"] = (string)player["displayName"] ?? (string)player["username"] ?? entry.Name,
+                ["twitchUserId"] = playerId,
+                ["displayName"] = twitchProfile == null ? (string)player["displayName"] ?? (string)player["username"] ?? entry.Name : (string)twitchProfile["displayName"] ?? (string)player["displayName"] ?? entry.Name,
+                ["username"] = twitchProfile == null ? (string)player["username"] ?? "" : (string)twitchProfile["username"] ?? (string)player["username"] ?? "",
+                ["profileImageUrl"] = twitchProfile == null ? "" : (string)twitchProfile["profileImageUrl"] ?? "",
                 ["rarityPoints"] = points,
                 ["uniqueCollectibles"] = uniqueCollectibles,
                 ["uniquePeople"] = uniquePeople.Count
@@ -272,7 +320,7 @@ public class CPHInline
         return rows;
     }
 
-    private JArray BuildPublicCollection(JArray collection)
+    private JArray BuildPublicCollection(JArray collection, Dictionary<string, JObject> twitchProfiles)
     {
         JArray result = new JArray();
         if (collection == null) return result;
@@ -280,11 +328,14 @@ public class CPHInline
         {
             JObject item = token as JObject;
             if (item == null) continue;
+            string targetId = (string)item["targetUserId"] ?? "";
+            JObject twitchProfile = twitchProfiles.ContainsKey(targetId) ? twitchProfiles[targetId] : null;
             result.Add(new JObject
             {
                 ["targetUserId"] = item["targetUserId"] == null ? JValue.CreateNull() : item["targetUserId"].DeepClone(),
-                ["username"] = (string)item["username"] ?? "",
-                ["displayName"] = (string)item["displayName"] ?? (string)item["username"] ?? "",
+                ["username"] = twitchProfile == null ? (string)item["username"] ?? "" : (string)twitchProfile["username"] ?? (string)item["username"] ?? "",
+                ["displayName"] = twitchProfile == null ? (string)item["displayName"] ?? (string)item["username"] ?? "" : (string)twitchProfile["displayName"] ?? (string)item["displayName"] ?? (string)item["username"] ?? "",
+                ["profileImageUrl"] = twitchProfile == null ? "" : (string)twitchProfile["profileImageUrl"] ?? "",
                 ["baseRarityTier"] = (string)item["baseRarityTier"] ?? "Unclassified",
                 ["baseOddsDenominator"] = ReadDouble(item["baseOddsDenominator"], 0.0),
                 ["combinedOddsDenominator"] = ReadDouble(item["combinedOddsDenominator"], ReadDouble(item["baseOddsDenominator"], 0.0)),
