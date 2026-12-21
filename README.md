@@ -15,26 +15,40 @@ There is **no hosted EBS, cloud database, or public game API** in the target des
 ## Repository layout
 
 - `docs/ARCHITECTURE.md` — security boundaries and data flow.
+- `docs/RULES_PORT.md` — finalized rules being ported into Streamer.bot.
 - `StreamerBot/Source/Gameplay/` — Streamer.bot C# gameplay action source.
 - `StreamerBot/Source/Traits/` — Streamer.bot C# trait action source.
-- `StreamerBot/Source/Setup/` — configuration initialization source.
+- `StreamerBot/Source/Setup/` — configuration initialization and migration source.
 - `tests/` — calculation and data-integrity tests as implementation progresses.
 
 ## Migration status
 
-The first migration slice is in place on the development branch:
+Work is in progress on `feature/server-authoritative-game-engine`.
 
-- Added the architecture and security-boundary document.
-- Copied the existing 1.1.8 C# action sources into this repository as the starting point for the new integration. The original `TwitchCatchGame` repository remains untouched.
-- The copied files are a **baseline, not a finished replacement**. They still need to be reconciled with the finalized extension-game rules, the local relay, and the new display-only extension.
-- The extension's standalone EBS and browser engine have not yet been removed. They will only be removed after the Streamer.bot implementation and read-only extension relay are ready to replace them.
+Completed in this branch so far:
+
+- Added the local-only security architecture and rules-port documentation.
+- Copied the 1.1.8 C# action sources into this repository as the starting point. The original `TwitchCatchGame` repository has not been modified.
+- Updated the new setup defaults to the finalized rank multipliers and current trait rarity assignments.
+- Added safe config migration for older rank values, legacy trait names/tiers, and the Just_ base-probability representation.
+- Updated the new catch action to apply catcher mutation luck correctly, keep Just_ fixed at 5% for Critical, keep displayed rarity based on base mutation odds, and use the low-spam success announcement.
+- Added a local Streamer.bot WebSocket event after catch results so the broadcaster relay can forward display-only updates.
+
+Still to do before this is a working replacement:
+
+- Finish and verify all C# actions against the current Streamer.bot version.
+- Add the snapshot publisher and relay protocol for profiles, collections, feed, and leaderboard.
+- Build the broadcaster live view that connects to local Streamer.bot and publishes PubSub updates.
+- Replace the extension's EBS/API client and browser-side game engine with a read-only PubSub display client.
+- Add `!cgsilent`, complete management/permission integration, and test the full importable package.
+- Verify the loopback WebSocket connection from Twitch's embedded browser and test the complete flow in Streamer.bot.
+
+The copied files are a **working migration baseline, not a finished replacement**. Do not import an in-development package over the working 1.1.8 setup until the replacement has been tested.
 
 Working branches:
 
 - `feature/server-authoritative-game-engine` — this repository.
 - `feature/display-only-catch-game` — the Twitch Extension repository.
-
-Do not import an in-development package over the working 1.1.8 setup until the replacement has been tested.
 
 ## Security rules
 
