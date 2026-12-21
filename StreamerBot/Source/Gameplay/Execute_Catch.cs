@@ -191,6 +191,8 @@ public class CPHInline
                     " | Target: " + targetNameForChat +
                     " | Chance: " + FormatPercent(catchChancePercent) + "%"
                 );
+                PublishCatchGameEvent("failed", catcherId, catcherDisplay, resolvedTargetId,
+                    targetNameForChat, rarityTier, new List<string>(), 0.0);
                 return true;
             }
 
@@ -321,6 +323,9 @@ public class CPHInline
             File.Copy(playersPath, playersPath + ".bak", true);
             File.WriteAllText(playersPath, root.ToString());
 
+            PublishCatchGameEvent("catch", catcherId, catcherDisplay, resolvedTargetId,
+                targetNameForChat, rarityTier, rolledMutations, combinedOddsDenominator);
+
             CPH.SetArgument("catchSuccess", true);
             CPH.SetArgument("catcherSuccessfulCatches", successfulCatches + 1);
             CPH.SetArgument("catchMutations", string.Join(",", rolledMutations.ToArray()));
@@ -368,6 +373,53 @@ public class CPHInline
         }
     }
 
+
+    private void PublishCatchGameEvent(
+        string resultType,
+        string catcherId,
+        string catcherName,
+        string targetId,
+        string targetName,
+        string rarityTier,
+        List<string> mutations,
+        double combinedOddsDenominator)
+    {
+        try
+        {
+            JArray mutationArray = new JArray();
+            if (mutations != null)
+                foreach (string mutation in mutations) mutationArray.Add(mutation);
+
+            JObject data = new JObject
+            {
+                ["type"] = resultType,
+                ["catcherId"] = catcherId ?? "",
+                ["catcher"] = catcherName ?? "",
+                ["targetId"] = targetId ?? "",
+                ["target"] = targetName ?? "",
+                ["tier"] = rarityTier ?? "Unclassified",
+                ["rarity"] = double.IsNaN(combinedOddsDenominator) || double.IsInfinity(combinedOddsDenominator)
+                    ? 0.0 : combinedOddsDenominator,
+                ["mutations"] = mutationArray,
+                ["occurredAtUtc"] = DateTimeOffset.UtcNow.ToString("o", CultureInfo.InvariantCulture)
+            };
+            JObject envelope = new JObject
+            {
+                ["timeStamp"] = DateTimeOffset.UtcNow.ToString("o", CultureInfo.InvariantCulture),
+                ["event"] = new JObject { ["source"] = "Custom", ["type"] = "CatchGame" },
+                ["data"] = data
+            };
+
+            // The local broadcaster relay listens for this event and forwards
+            // display-only updates to Twitch Extension PubSub.
+            CPH.WebsocketBroadcastJson(envelope.ToString(Newtonsoft.Json.Formatting.None));
+        }
+        catch (Exception ex)
+        {
+            // A disconnected extension relay must never interrupt a real catch.
+            CPH.LogWarn("Catch Game local relay event was not sent: " + ex.Message);
+        }
+    }
 
     private JArray DeduplicateCollection(JArray source)
     {
