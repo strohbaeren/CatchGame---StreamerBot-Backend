@@ -139,6 +139,9 @@ public class CPHInline
                 " | Elapsed seconds awarded: " + elapsedWholeSeconds
             );
 
+            // Periodic snapshots let viewers who join later receive the latest
+            // state; PubSub itself does not replay messages to new subscribers.
+            CPH.RunAction("CatchGame - Publish Snapshot", true);
             return true;
         }
         catch (Exception ex)

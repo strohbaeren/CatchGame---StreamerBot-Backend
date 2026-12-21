@@ -22,11 +22,11 @@ data = payload["data"]
 manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
 
 assert payload["meta"]["version"] == "1.2.0"
-assert len(data["actions"]) == 69, len(data["actions"])
+assert len(data["actions"]) == 70, len(data["actions"])
 assert len(data["commands"]) == 26, len(data["commands"])
 assert len(data["timers"]) == 3, len(data["timers"])
 assert len(data["queues"]) == 2, len(data["queues"])
-assert len(manifest) == 66, len(manifest)
+assert len(manifest) == 67, len(manifest)
 assert len({action["id"] for action in data["actions"]}) == len(data["actions"])
 assert len({command["id"] for command in data["commands"]}) == len(data["commands"])
 
@@ -60,10 +60,11 @@ import_action = actions["TwitchCatchGame - Import StreamElements Watchtime"]
 management = actions["CatchGame - Management Core"]
 assert import_action["queue"] != management["queue"]
 
-# The snapshot action is callable by the broadcaster relay and has no chat trigger.
+# Internal PubSub actions have no chat triggers and share the serialized game queue.
 snapshot = actions["CatchGame - Publish Snapshot"]
-assert not snapshot.get("triggers")
-assert snapshot["queue"] == management["queue"]
+pubsub = actions["CatchGame - Publish PubSub Message"]
+assert not snapshot.get("triggers") and not pubsub.get("triggers")
+assert snapshot["queue"] == management["queue"] == pubsub["queue"]
 
 for command, action in [
     ("CGSetCatchPercent", "CatchGame - Admin - CGSetCatchPercent"),
@@ -112,21 +113,30 @@ assert "1.0 + mutationLuckBonus" in execute_catch
 assert 'mutation == "Just_" ? 1.0' in execute_catch
 assert '? 5.0' in execute_catch
 assert "PublishCatchGameEvent" in execute_catch
-assert '["event"] = "CatchGame"' in execute_catch
+assert '["kind"] = "catchgame.event"' in execute_catch
+assert "CatchGame - Publish PubSub Message" in execute_catch
 assert '["events"]' in execute_catch
 assert "TwitchDeleteChatMessage" in execute_catch
 assert '["deleteCatchCommandMessages"]' in execute_catch
 assert "Catch chance:" not in execute_catch
 
-# Catch chance, public snapshot, and local relay events are server-generated.
+# Catch chance, public snapshots, and PubSub messages are server-generated.
 difficulty = (ROOT / "StreamerBot/Source/Gameplay/Calculate_Catch_Difficulty.cs").read_text(encoding="utf-8")
 assert "0.03426" in difficulty
 snapshot_source = (ROOT / "StreamerBot/Source/Gameplay/Publish_Snapshot.cs").read_text(encoding="utf-8")
 assert '["type"] = "snapshot"' in snapshot_source
-assert '["event"] = "CatchGameSnapshot"' in snapshot_source
 assert "mutationLuckMultiplier" in snapshot_source
 assert "uniquePeople" in snapshot_source
-assert "CPH.WebsocketBroadcastJson" in snapshot_source
+assert "CatchGame - Publish PubSub Message" in snapshot_source
+assert "catchgame.snapshot.chunk" in snapshot_source
+assert "GZipStream" in snapshot_source
+assert "CPH.WebsocketBroadcastJson" not in snapshot_source
+pubsub_source = (ROOT / "StreamerBot/Source/Gameplay/Publish_PubSub_Message.cs").read_text(encoding="utf-8")
+assert "api.twitch.tv/helix/extensions/pubsub" in pubsub_source
+assert "HMACSHA256" in pubsub_source
+assert "sharedSecretBase64" in pubsub_source
+assert "pubsub_perms" in pubsub_source
+assert "broadcaster_id" in pubsub_source
 
 # Existing watchtime and management behaviors remain in the source set.
 watch = (ROOT / "StreamerBot/Source/Progression/Track_Watchtime.cs").read_text(encoding="utf-8")
@@ -154,5 +164,6 @@ print("PASS: 66 C# source blocks match the embedded package byte-for-byte")
 print("PASS: setup command IDs and command triggers resolve")
 print("PASS: finalized rank multipliers, trait tiers, mutation rates, and progression defaults")
 print("PASS: server-side catch calculation, mutation luck, Critical Just_ exception, and snapshot publisher")
-print("PASS: local WebSocket relay event source and public snapshot data")
+print("PASS: direct Streamer.bot JWT signing and Twitch Extension PubSub transport")
+print("PASS: compressed, chunked snapshots and periodic late-viewer refresh")
 print("LIMIT: static validation only; import and runtime testing in Streamer.bot and Twitch is still required.")

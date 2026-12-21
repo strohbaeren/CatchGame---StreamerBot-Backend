@@ -36,7 +36,7 @@ def main():
     payload["meta"]["version"] = "1.2.0"
     payload["meta"]["description"] = (
         "Twitch Catch Game 1.2.0: local Streamer.bot-authoritative calculations and player data, "
-        "read-only Twitch Extension viewer display, and broadcaster-only local WebSocket/PubSub relay."
+        "read-only Twitch Extension viewer display, and direct Streamer.bot-to-Twitch Extension PubSub publishing."
     )
 
     by_name = {action["name"]: action for action in data["actions"]}
@@ -89,20 +89,22 @@ def main():
         data["commands"].append(command)
         by_name[item["actionName"]] = action
 
-    # Add the broadcaster-requested snapshot action. It has no chat command;
-    # the broadcaster live relay invokes it over the local WebSocket connection.
-    snapshot_item = next(item for item in manifest if item["actionName"] == "CatchGame - Publish Snapshot")
-    if snapshot_item["actionName"] in by_name:
-        raise ValueError("Snapshot action already exists.")
-    snapshot_action = json.loads(json.dumps(template_action))
-    snapshot_action["id"] = snapshot_item["actionId"]
-    snapshot_action["name"] = snapshot_item["actionName"]
-    snapshot_action["queue"] = snapshot_item.get("queue") or template_action.get("queue")
-    snapshot_action["triggers"] = []
-    snapshot_action["subActions"][0]["id"] = str(uuid.uuid4())
-    snapshot_action["subActions"][0]["parentId"] = snapshot_item["actionId"]
-    data["actions"].append(snapshot_action)
-    by_name[snapshot_item["actionName"]] = snapshot_action
+    # Add internal no-command actions used by the direct Twitch PubSub transport.
+    # They are invoked by other Streamer.bot C# actions and never exposed as chat commands.
+    internal_items = [item for item in manifest if item.get("standaloneAction")]
+    internal_items.append(next(item for item in manifest if item["actionName"] == "CatchGame - Publish Snapshot"))
+    for internal_item in internal_items:
+        if internal_item["actionName"] in by_name:
+            raise ValueError("Internal action already exists: " + internal_item["actionName"])
+        internal_action = json.loads(json.dumps(template_action))
+        internal_action["id"] = internal_item["actionId"]
+        internal_action["name"] = internal_item["actionName"]
+        internal_action["queue"] = internal_item.get("queue") or template_action.get("queue")
+        internal_action["triggers"] = []
+        internal_action["subActions"][0]["id"] = str(uuid.uuid4())
+        internal_action["subActions"][0]["parentId"] = internal_item["actionId"]
+        data["actions"].append(internal_action)
+        by_name[internal_item["actionName"]] = internal_action
 
     # Re-embed every readable C# source block from the manifest.
     lookup = {(item["actionId"], item["subActionIndex"]): item for item in manifest}
