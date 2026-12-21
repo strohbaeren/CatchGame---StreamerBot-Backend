@@ -210,7 +210,7 @@ public class CPHInline
             JArray collection = player["collection"] as JArray;
             double points = 0.0;
             int uniqueCollectibles = collection == null ? 0 : collection.Count;
-            HashSet<string> uniquePeople = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            System.Collections.Generic.HashSet<string> uniquePeople = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
             if (collection != null)
             {
                 foreach (JToken itemToken in collection)
@@ -269,7 +269,7 @@ public class CPHInline
     private JObject GetCollectionSummary(JArray collection)
     {
         int count = collection == null ? 0 : collection.Count;
-        HashSet<string> uniqueTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        System.Collections.Generic.HashSet<string> uniqueTargets = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
         double rarestDenominator = 0.0;
         if (collection != null)
         {
