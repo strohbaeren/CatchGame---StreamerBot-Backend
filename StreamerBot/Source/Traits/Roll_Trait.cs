@@ -162,6 +162,7 @@ public class CPHInline
             File.Copy(playersPath, playersPath + ".bak", true);
             File.WriteAllText(playersPath, root.ToString());
 
+
             CPH.SetArgument("traitRollOutcome", "Rolled");
             CPH.SetArgument("traitRollSelectedName", traitName);
             CPH.SetArgument("traitRollSelectedTier", tierName);
@@ -174,6 +175,9 @@ public class CPHInline
                 CPH.LogInfo("TRAIT ROLL TEST MESSAGE: " + message);
             else
                 CPH.SendMessage(message, true, true);
+
+            // Publish after the chat announcement so PubSub throttling cannot delay it.
+            if (!testMode) CPH.RunAction("CatchGame - Publish Snapshot", true);
 
             CPH.LogInfo(
                 "Trait rolled | User: " + displayName +
