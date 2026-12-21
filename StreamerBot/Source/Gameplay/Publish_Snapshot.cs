@@ -1,3 +1,8 @@
+// Extracted from Streamer.bot action: CatchGame - Publish Snapshot
+// Action ID: 5c81f7e3-2d44-4c4a-9b77-6f6d88e2a101
+// Sub-action index: 0
+// Keep this file as one Streamer.bot CPHInline script.
+
 // Streamer.bot action: CatchGame - Publish Snapshot
 // Sends a read-only public snapshot to the broadcaster-side local relay.
 // The relay forwards this snapshot to viewers through Twitch Extension PubSub.
