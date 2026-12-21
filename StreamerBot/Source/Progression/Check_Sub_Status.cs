@@ -88,6 +88,30 @@ public class CPHInline
                     // silently disabling live accrual or resetting the stored total.
                     if (!validPaidThrough || !validLastUpdated)
                     {
+                        string verifiedTier = "";
+                        if (!isBroadcaster)
+                        {
+                            // Verify a legacy active flag against Twitch before
+                            // granting a new live-accrual window. API errors throw
+                            // and are caught below, preserving the saved record.
+                            bool verifiedActive = CPH.TwitchIsUserSubscribed(entry.Name, out verifiedTier);
+                            if (!verifiedActive)
+                            {
+                                sub["isSubscribed"] = false;
+                                sub["currentTier"] = 0;
+                                sub["lastUpdatedUtc"] = now.ToString("o", CultureInfo.InvariantCulture);
+                                changed = true;
+                                expiredPlayers++;
+                                CPH.LogInfo("Legacy subscription not active on Twitch | " + entry.Name +
+                                    " | Historical lifetime preserved.");
+                                continue;
+                            }
+
+                            int verifiedTierNumber = ParseTier(verifiedTier);
+                            if (verifiedTierNumber > 0)
+                                sub["currentTier"] = verifiedTierNumber;
+                        }
+
                         sub["lastUpdatedUtc"] = now.ToString("o", CultureInfo.InvariantCulture);
                         sub["paidThroughUtc"] = now.AddMonths(1).ToString("o", CultureInfo.InvariantCulture);
                         sub["paidThroughNeedsRefresh"] = true;
