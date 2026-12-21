@@ -84,17 +84,6 @@ public class CPHInline
                 if (string.IsNullOrWhiteSpace(id))
                     continue;
 
-                // The broadcaster is tracked as a distinct rank, not as a moderator.
-                // Twitch's moderator lookup can include the broadcaster, so exclude
-                // that ID from moderator tenure while retaining broadcaster status.
-                if (string.Equals(
-                    id,
-                    broadcasterId,
-                    StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
                 modIds.Add(id);
 
                 GetOrCreatePlayer(
@@ -197,37 +186,56 @@ public class CPHInline
                 JObject moderator =
                     EnsureModeratorData(player);
 
+                // Keep actual Twitch roles separate from cumulative tenure.
                 bool shouldBeMod = modIds.Contains(id);
+                bool shouldBeHeadMod = headIds.Contains(id);
+                bool shouldBeBroadcaster = string.Equals(
+                    id,
+                    broadcasterId,
+                    StringComparison.OrdinalIgnoreCase
+                );
+
+                moderator["isModerator"] = shouldBeMod;
+                moderator["isHeadModerator"] = shouldBeHeadMod;
+
+                // Higher ranks continue accumulating every lower role's tenure.
+                bool moderatorTenureActive =
+                    shouldBeMod || shouldBeHeadMod || shouldBeBroadcaster;
+                bool headModeratorTenureActive =
+                    shouldBeHeadMod || shouldBeBroadcaster;
 
                 UpdateTenure(
                     moderator,
-                    "isModerator",
+                    "moderatorTenureActive",
                     "moderatorSeconds",
                     "moderatorStartedUtc",
                     "moderatorLastUpdatedUtc",
-                    shouldBeMod,
+                    moderatorTenureActive,
+                    now
+                );
+
+                UpdateTenure(
+                    moderator,
+                    "headModeratorTenureActive",
+                    "headModeratorSeconds",
+                    "headModeratorStartedUtc",
+                    "headModeratorLastUpdatedUtc",
+                    headModeratorTenureActive,
+                    now
+                );
+
+                UpdateTenure(
+                    moderator,
+                    "isBroadcaster",
+                    "broadcasterSeconds",
+                    "broadcasterStartedUtc",
+                    "broadcasterLastUpdatedUtc",
+                    shouldBeBroadcaster,
                     now
                 );
 
                 player["isVip"] = vipIds.Contains(id);
-                player["isBroadcaster"] =
-                    string.Equals(
-                        id,
-                        broadcasterId,
-                        StringComparison.OrdinalIgnoreCase
-                    );
-
-                bool shouldBeHeadMod = headIds.Contains(id);
-
-                UpdateTenure(
-                    moderator,
-                    "isHeadModerator",
-                    "headModeratorSeconds",
-                    "headModeratorStartedUtc",
-                    "headModeratorLastUpdatedUtc",
-                    shouldBeHeadMod,
-                    now
-                );
+                player["isBroadcaster"] = shouldBeBroadcaster;
             }
 
             // Back up the existing data before saving.
@@ -350,6 +358,9 @@ public class CPHInline
         if (moderator["isModerator"] == null)
             moderator["isModerator"] = false;
 
+        if (moderator["moderatorTenureActive"] == null)
+            moderator["moderatorTenureActive"] = false;
+
         if (moderator["moderatorSeconds"] == null)
             moderator["moderatorSeconds"] = 0;
 
@@ -362,6 +373,9 @@ public class CPHInline
         if (moderator["isHeadModerator"] == null)
             moderator["isHeadModerator"] = false;
 
+        if (moderator["headModeratorTenureActive"] == null)
+            moderator["headModeratorTenureActive"] = false;
+
         if (moderator["headModeratorSeconds"] == null)
             moderator["headModeratorSeconds"] = 0;
 
@@ -370,6 +384,18 @@ public class CPHInline
 
         if (moderator["headModeratorLastUpdatedUtc"] == null)
             moderator["headModeratorLastUpdatedUtc"] = JValue.CreateNull();
+
+        if (moderator["isBroadcaster"] == null)
+            moderator["isBroadcaster"] = false;
+
+        if (moderator["broadcasterSeconds"] == null)
+            moderator["broadcasterSeconds"] = 0;
+
+        if (moderator["broadcasterStartedUtc"] == null)
+            moderator["broadcasterStartedUtc"] = JValue.CreateNull();
+
+        if (moderator["broadcasterLastUpdatedUtc"] == null)
+            moderator["broadcasterLastUpdatedUtc"] = JValue.CreateNull();
 
         return moderator;
     }
