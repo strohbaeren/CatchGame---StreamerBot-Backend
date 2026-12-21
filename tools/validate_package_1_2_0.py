@@ -123,6 +123,19 @@ assert "TwitchDeleteChatMessage" in execute_catch
 assert '["deleteCatchCommandMessages"]' in execute_catch
 assert "Catch chance:" not in execute_catch
 
+# Cumulative role tenure and legacy subscription accrual recovery.
+role_sync = (ROOT / "StreamerBot/Source/Progression/Sync_Twitch_Roles.cs").read_text(encoding="utf-8")
+assert "shouldBeMod = modIds.Contains(id) && !shouldBeBroadcaster" in role_sync
+assert "EnsureCumulativeTenure(moderator)" in role_sync
+assert '"moderatorTenureActive"' in role_sync and '"headModeratorTenureActive"' in role_sync
+role_events = (ROOT / "StreamerBot/Source/Progression/Track_Twitch_Roles.cs").read_text(encoding="utf-8")
+assert "EnsureCumulativeTenure(moderator)" in role_events
+assert '"moderatorTenureActive"' in role_events and '"headModeratorTenureActive"' in role_events
+sub_status = (ROOT / "StreamerBot/Source/Progression/Check_Sub_Status.cs").read_text(encoding="utf-8")
+assert "Legacy subscription accrual initialized" in sub_status
+assert "TwitchIsUserSubscribed(entry.Name, out verifiedTier)" in sub_status
+assert "paidThroughNeedsRefresh" in sub_status
+
 # Catch chance, public snapshot, and local relay events are server-generated.
 difficulty = (ROOT / "StreamerBot/Source/Gameplay/Calculate_Catch_Difficulty.cs").read_text(encoding="utf-8")
 assert "0.03426" in difficulty
