@@ -43,7 +43,8 @@ public class CPHInline
         "7ce062a3-9b92-4901-9d1e-eb7f021cc937", // !cgclearallcollections
         "c1666726-9a1e-41c4-a173-5976eb693d19", // !cgsetcatchpercent
         "46dd7b4a-c9e4-483e-8670-5774ae054990", // !cgrecalculate
-        "82f91e50-3967-45ee-befe-d2e466b74a32"  // !cgtenureaudit
+        "82f91e50-3967-45ee-befe-d2e466b74a32", // !cgtenureaudit
+        "b7d0c4d3-6a1a-4b9e-bf0a-9a6e6c6f2d3e"  // !cgsilent
     };
 
     private static readonly string[] TimerNames = new string[]
