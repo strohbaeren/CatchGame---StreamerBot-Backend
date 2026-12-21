@@ -255,7 +255,7 @@ public class CPHInline
                 double traitMultiplier = GetCombinedMutationTraitMultiplier(
                     targetTrait, catcherTrait, mutation, traitMutationConfig, catcherTraitMutationConfig
                 );
-                double luckMultiplier = mutation == "Just_" ? 1.0 : 1.0 + (mutationLuckPercent / 100.0);
+                double luckMultiplier = mutation == "Just_" ? 1.0 : 1.0 + mutationLuckBonus;
                 double adjustedChance = mutation == "Just_" && catcherTrait == "Critical"
                     ? 5.0
                     : Math.Max(0.0, Math.Min(100.0, baseChance * traitMultiplier * luckMultiplier));
@@ -311,10 +311,6 @@ public class CPHInline
             collection = DeduplicateCollection(collection);
             catcher["collection"] = collection;
             string collectionUpdate = UpsertCollectible(collection, collectible);
-            if (collectionUpdate == "Upgraded")
-                message += " | Collection upgraded!";
-            else if (collectionUpdate == "KeptExisting")
-                message += " | Already owned; kept rarer copy.";
 
             long successfulCatches = ReadLong(catcher["successfulCatches"]);
             catcher["successfulCatches"] = successfulCatches + 1;
