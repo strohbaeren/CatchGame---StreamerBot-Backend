@@ -51,6 +51,7 @@ public class CPHInline
                 if (player == null) continue;
 
                 JObject progress = GetCatcherProgress(player, config);
+                JObject collectionSummary = GetCollectionSummary(player["collection"] as JArray);
                 string playerId = (string)player["twitchUserId"] ?? entry.Name;
                 int leaderboardRank = leaderboardRanks.ContainsKey(playerId) ? leaderboardRanks[playerId] : 0;
 
@@ -60,6 +61,9 @@ public class CPHInline
                     ["username"] = (string)player["username"] ?? "",
                     ["displayName"] = (string)player["displayName"] ?? (string)player["username"] ?? "",
                     ["successfulCatches"] = Math.Max(0L, ReadLong(player["successfulCatches"])),
+                    ["collectionCount"] = collectionSummary["collectionCount"],
+                    ["uniquePlayersCount"] = collectionSummary["uniquePlayersCount"],
+                    ["rarestCatchDenominator"] = collectionSummary["rarestCatchDenominator"],
                     ["catcherLevel"] = progress["level"],
                     ["mutationLuckMultiplier"] = progress["mutationLuckMultiplier"],
                     ["mutationLuckPercent"] = progress["mutationLuckPercent"],
@@ -204,6 +208,32 @@ public class CPHInline
             });
         }
         return result;
+    }
+
+    private JObject GetCollectionSummary(JArray collection)
+    {
+        int count = collection == null ? 0 : collection.Count;
+        HashSet<string> uniqueTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        double rarestDenominator = 0.0;
+        if (collection != null)
+        {
+            foreach (JToken token in collection)
+            {
+                JObject item = token as JObject;
+                if (item == null) continue;
+                string targetId = (string)item["targetUserId"] ?? (string)item["username"] ?? "";
+                if (!string.IsNullOrWhiteSpace(targetId)) uniqueTargets.Add(targetId);
+                double denominator = ReadDouble(item["combinedOddsDenominator"], ReadDouble(item["baseOddsDenominator"], 0.0));
+                if (denominator > rarestDenominator && !double.IsInfinity(denominator) && !double.IsNaN(denominator))
+                    rarestDenominator = denominator;
+            }
+        }
+        return new JObject
+        {
+            ["collectionCount"] = count,
+            ["uniquePlayersCount"] = uniqueTargets.Count,
+            ["rarestCatchDenominator"] = rarestDenominator
+        };
     }
 
     private JObject GetCatcherProgress(JObject player, JObject config)
