@@ -77,6 +77,7 @@ public class CPHInline
                 configChanged = MigrateMutationBonusesToCatcher(config);
                 configChanged |= MergeMissing(config, defaults);
                 configChanged |= MigrateMutationBonusesToCatcher(config);
+                configChanged |= MigrateFinalizedRules(config);
 
                 // Required tables cannot be empty: restore only empty required tables from defaults.
                 configChanged |= RestoreEmptyArray(config, defaults, "followAge");
@@ -313,6 +314,70 @@ public class CPHInline
             current = next;
         }
         current[path[path.Length - 1]] = value;
+    }
+
+    private bool MigrateFinalizedRules(JObject config)
+    {
+        if (config == null) return false;
+        bool changed = false;
+
+        // The final rank multipliers supersede the previous 1.1.8 defaults.
+        JObject catchSettings = config["catch"] as JObject;
+        JObject ranks = catchSettings == null ? null : catchSettings["difficultyMultipliers"] as JObject;
+        if (ranks != null)
+        {
+            changed |= ReplaceLegacyNumber(ranks, "VIP", 1.75, 1.35);
+            changed |= ReplaceLegacyNumber(ranks, "Tier1Subscriber", 2.25, 1.75);
+            changed |= ReplaceLegacyNumber(ranks, "Tier2Subscriber", 2.75, 2.10);
+            changed |= ReplaceLegacyNumber(ranks, "Tier3Subscriber", 3.25, 2.50);
+        }
+
+        // Critical is the finalized trait name. Convert old Unobtainable labels
+        // without changing any other trait or progression data.
+        JObject traits = config["traits"] as JObject;
+        JObject byRarity = traits == null ? null : traits["traitsByRarity"] as JObject;
+        JArray mythical = byRarity == null ? null : byRarity["Mythical"] as JArray;
+        if (mythical != null && mythical.Count == 1 &&
+            string.Equals((string)mythical[0], "Unobtainable", StringComparison.OrdinalIgnoreCase))
+        {
+            mythical[0] = "Critical";
+            changed = true;
+        }
+
+        JObject mutationBonuses = traits == null ? null : traits["mutationBonuses"] as JObject;
+        if (mutationBonuses != null && mutationBonuses["Unobtainable"] != null)
+        {
+            JObject oldBonus = mutationBonuses["Unobtainable"] as JObject;
+            JObject criticalBonus = mutationBonuses["Critical"] as JObject;
+            if (criticalBonus == null)
+            {
+                criticalBonus = oldBonus == null ? new JObject() : (JObject)oldBonus.DeepClone();
+                mutationBonuses["Critical"] = criticalBonus;
+            }
+            if (criticalBonus["allowsJustMutation"] == null) criticalBonus["allowsJustMutation"] = true;
+            if (criticalBonus["appliesTo"] == null) criticalBonus["appliesTo"] = "catcher";
+            mutationBonuses.Remove("Unobtainable");
+            changed = true;
+        }
+
+        // The top-level mutation table stores probabilities as fractions.
+        // 0.05 was the old, incorrect 5% value; 0.0005 is the finalized 0.05%.
+        JObject mutations = config["mutations"] as JObject;
+        if (mutations != null)
+            changed |= ReplaceLegacyNumber(mutations, "Just_", 0.05, 0.0005);
+
+        return changed;
+    }
+
+    private bool ReplaceLegacyNumber(JObject obj, string key, double oldValue, double newValue)
+    {
+        if (obj == null || obj[key] == null) return false;
+        double current;
+        if (!double.TryParse(obj[key].ToString(), NumberStyles.Any, CultureInfo.InvariantCulture, out current))
+            return false;
+        if (Math.Abs(current - oldValue) > 0.0000001) return false;
+        obj[key] = newValue;
+        return true;
     }
 
     private bool MigrateMutationBonusesToCatcher(JObject config)
