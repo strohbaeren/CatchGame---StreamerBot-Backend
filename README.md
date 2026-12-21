@@ -15,17 +15,26 @@ There is **no hosted EBS, cloud database, or public game API** in the target des
 ## Repository layout
 
 - `docs/ARCHITECTURE.md` — security boundaries and data flow.
-- `StreamerBot/` — Streamer.bot C# action source, configuration, and importable package as implementation progresses.
+- `StreamerBot/Source/Gameplay/` — Streamer.bot C# gameplay action source.
+- `StreamerBot/Source/Traits/` — Streamer.bot C# trait action source.
+- `StreamerBot/Source/Setup/` — configuration initialization source.
 - `tests/` — calculation and data-integrity tests as implementation progresses.
 
-## Important: development status
+## Migration status
 
-The repository is currently being prepared for the migration. The first working branches are:
+The first migration slice is in place on the development branch:
+
+- Added the architecture and security-boundary document.
+- Copied the existing 1.1.8 C# action sources into this repository as the starting point for the new integration. The original `TwitchCatchGame` repository remains untouched.
+- The copied files are a **baseline, not a finished replacement**. They still need to be reconciled with the finalized extension-game rules, the local relay, and the new display-only extension.
+- The extension's standalone EBS and browser engine have not yet been removed. They will only be removed after the Streamer.bot implementation and read-only extension relay are ready to replace them.
+
+Working branches:
 
 - `feature/server-authoritative-game-engine` — this repository.
 - `feature/display-only-catch-game` — the Twitch Extension repository.
 
-The existing Catch Game 1.1.8 repository is a reference only and will not be modified. Do not import an in-development package over the working 1.1.8 setup until the replacement has been tested.
+Do not import an in-development package over the working 1.1.8 setup until the replacement has been tested.
 
 ## Security rules
 
