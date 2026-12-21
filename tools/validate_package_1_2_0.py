@@ -22,11 +22,11 @@ data = payload["data"]
 manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
 
 assert payload["meta"]["version"] == "1.2.0"
-assert len(data["actions"]) == 68, len(data["actions"])
-assert len(data["commands"]) == 25, len(data["commands"])
+assert len(data["actions"]) == 69, len(data["actions"])
+assert len(data["commands"]) == 26, len(data["commands"])
 assert len(data["timers"]) == 3, len(data["timers"])
 assert len(data["queues"]) == 2, len(data["queues"])
-assert len(manifest) == 65, len(manifest)
+assert len(manifest) == 66, len(manifest)
 assert len({action["id"] for action in data["actions"]}) == len(data["actions"])
 assert len({command["id"] for command in data["commands"]}) == len(data["commands"])
 
@@ -47,7 +47,7 @@ setup = actions["CatchGame - Setup Player Data"]
 setup_code = base64.b64decode(setup["subActions"][0]["byteCode"]).decode("utf-8")
 section = setup_code.split("CommandIds", 1)[1].split("TimerNames", 1)[0]
 setup_ids = re.findall(r'"([0-9a-f-]{36})"', section)
-assert len(setup_ids) == 25 and len(set(setup_ids)) == 25 and set(setup_ids) == set(commands)
+assert len(setup_ids) == 26 and len(set(setup_ids)) == 26 and set(setup_ids) == set(commands)
 
 # Every command trigger must point to a real imported command.
 for action in data["actions"]:
@@ -69,6 +69,7 @@ for command, action in [
     ("CGSetCatchPercent", "CatchGame - Admin - CGSetCatchPercent"),
     ("CGRecalculate", "CatchGame - Admin - CGRecalculate"),
     ("CGTenureAudit", "CatchGame - Admin - CGTenureAudit"),
+    ("CGSilent", "CatchGame - Admin - CGSilent"),
 ]:
     assert command in command_names and action in actions
 
@@ -100,6 +101,9 @@ assert [(row["name"], row["chance"]) for row in tiers] == [
 assert tiers[-1]["traits"] == ["Critical"]
 assert defaults["mutations"]["Just_"] == 0.0005
 assert defaults["catchCommand"]["mutationChancePercent"]["Just_"] == 0.05
+assert defaults["catchCommand"]["deleteCatchCommandMessages"] is False
+catch_config = (ROOT / "StreamerBot/Source/Setup/Initialize_Catch_Config.cs").read_text(encoding="utf-8")
+assert '["deleteCatchCommandMessages"] = false' in catch_config
 
 # The C# catch engine applies fractional mutation luck, but keeps Critical Just_ fixed.
 execute_catch = (ROOT / "StreamerBot/Source/Gameplay/Execute_Catch.cs").read_text(encoding="utf-8")
@@ -110,6 +114,8 @@ assert '? 5.0' in execute_catch
 assert "PublishCatchGameEvent" in execute_catch
 assert '["event"] = "CatchGame"' in execute_catch
 assert '["events"]' in execute_catch
+assert "TwitchDeleteChatMessage" in execute_catch
+assert '["deleteCatchCommandMessages"]' in execute_catch
 assert "Catch chance:" not in execute_catch
 
 # Catch chance, public snapshot, and local relay events are server-generated.
@@ -130,6 +136,10 @@ assert "forceHistoricalImport" in historical_import and "maxHours > 400.0" in hi
 management_source = (ROOT / "StreamerBot/Source/Gameplay/Management_Core.cs").read_text(encoding="utf-8")
 assert "headModsEnabled" in management_source
 assert "isBroadcaster" in management_source
+assert 'operation == "ToggleCatchSilent"' in management_source
+assert "deleteCatchCommandMessages" in management_source
+silent_action = (ROOT / "StreamerBot/Source/Administration/Admin_CGSilent.cs").read_text(encoding="utf-8")
+assert 'CPH.SetArgument("catchManagementOperation", "ToggleCatchSilent")' in silent_action
 
 # Base mutation rarity remains separate from boosted acquisition chance.
 base_rates = {
