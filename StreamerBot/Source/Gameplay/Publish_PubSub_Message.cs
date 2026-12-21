@@ -43,10 +43,11 @@ public class CPHInline
 
             JObject config = JObject.Parse(File.ReadAllText(configPath));
             JObject settings = config["extensionPubSub"] as JObject;
-            if (settings == null)
+            if (settings == null || !ReadBool(settings["enabled"]))
             {
-                CPH.LogWarn("Catch Game PubSub is not configured. Add extensionPubSub settings to config.json.");
-                return false;
+                // Disabled by default. The broadcaster can enable this after
+                // adding their private Twitch Extension credentials to config.json.
+                return true;
             }
 
             string clientId = ((string)settings["clientId"] ?? "").Trim();
