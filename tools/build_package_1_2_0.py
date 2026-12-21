@@ -40,6 +40,22 @@ def main():
     )
 
     by_name = {action["name"]: action for action in data["actions"]}
+
+    # Keep historical import work in its own queue so management recalculation
+    # can safely await it without blocking the player-data queue.
+    import_action = by_name["TwitchCatchGame - Import StreamElements Watchtime"]
+    import_queue = "a95a8c50-8c4e-4b1b-a1a9-1cfc58c39b3d"
+    import_action["queue"] = import_queue
+    if not any(queue["id"] == import_queue for queue in data.get("queues", [])):
+        data.setdefault("queues", []).append({
+            "id": import_queue,
+            "blocking": True,
+            "name": "CatchGame - Historical Import"
+        })
+    for item in manifest:
+        if item["actionName"] == import_action["name"]:
+            item["queue"] = import_queue
+
     template_action = by_name["CatchGame - Admin - CGSetModTime"]
     template_command = next(command for command in data["commands"] if command["name"] == "CGSetModTime")
 
