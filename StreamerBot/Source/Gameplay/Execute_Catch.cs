@@ -160,6 +160,7 @@ public class CPHInline
             }
 
             string catcherTrait = NormalizeTrait(GetTraitName(catcher["activeTrait"]));
+            double mutationLuckPercent = GetMutationLuckPercent(catcher, config);
 
             string targetNameForChat = !string.IsNullOrWhiteSpace(targetDisplayName)
                 ? targetDisplayName
@@ -228,7 +229,10 @@ public class CPHInline
                     double traitMultiplier = GetCombinedMutationTraitMultiplier(
                         targetTrait, catcherTrait, mutation, traitMutationConfig, catcherTraitMutationConfig
                     );
-                    double adjustedChance = Math.Max(0.0, Math.Min(100.0, baseChance * traitMultiplier));
+                    double luckMultiplier = mutation == "Just_" ? 1.0 : 1.0 + (mutationLuckPercent / 100.0);
+                    double adjustedChance = mutation == "Just_" && catcherTrait == "Critical"
+                        ? 5.0
+                        : Math.Max(0.0, Math.Min(100.0, baseChance * traitMultiplier * luckMultiplier));
                     if (random.NextDouble() * 100.0 < adjustedChance)
                         rolledMutations.Add(mutation);
                 }
@@ -249,7 +253,10 @@ public class CPHInline
                 double traitMultiplier = GetCombinedMutationTraitMultiplier(
                     targetTrait, catcherTrait, mutation, traitMutationConfig, catcherTraitMutationConfig
                 );
-                double adjustedChance = Math.Max(0.0, Math.Min(100.0, baseChance * traitMultiplier));
+                double luckMultiplier = mutation == "Just_" ? 1.0 : 1.0 + (mutationLuckPercent / 100.0);
+                double adjustedChance = mutation == "Just_" && catcherTrait == "Critical"
+                    ? 5.0
+                    : Math.Max(0.0, Math.Min(100.0, baseChance * traitMultiplier * luckMultiplier));
                 actualMutationRollProbability *= adjustedChance / 100.0;
                 mutationRarityProbability *= baseChance / 100.0;
                 mutationBaseChancePercent[mutation] = baseChance;
@@ -268,16 +275,8 @@ public class CPHInline
             string mutationLabel = rolledMutations.Count > 0
                 ? " [" + string.Join(" + ", rolledMutations.ToArray()) + "]"
                 : "";
-            string message = "@" + catcherDisplay + " caught @" + targetNameForChat +
-                mutationLabel + " (" + rarityTier + ")! Catch chance: 1/" +
-                FormatOddsDenominator(baseOddsDenominator) + " (" +
-                FormatPercent(catchChancePercent) + "%)";
-            if (rolledMutations.Count > 0)
-            {
-                message += " | With mutations: 1/" +
-                    FormatOddsDenominator(combinedOddsDenominator) + " (" +
-                    FormatPercent(combinedChancePercent) + "%)";
-            }
+            string message = "@" + catcherDisplay + " caught " + mutationLabel + "@" +
+                targetNameForChat + " (" + rarityTier + ")!";
 
             JArray collection = catcher["collection"] as JArray;
             if (collection == null)
@@ -325,6 +324,7 @@ public class CPHInline
             CPH.SetArgument("catchSuccess", true);
             CPH.SetArgument("catcherSuccessfulCatches", successfulCatches + 1);
             CPH.SetArgument("catchMutations", string.Join(",", rolledMutations.ToArray()));
+            CPH.SetArgument("catchMutationLuckPercent", mutationLuckPercent);
             CPH.SetArgument("catchBaseOddsDenominator", baseOddsDenominator);
             CPH.SetArgument("catchCombinedOddsDenominator", combinedOddsDenominator);
             CPH.SetArgument("catchCombinedChancePercent", combinedChancePercent);
@@ -346,6 +346,7 @@ public class CPHInline
                 " | Target: " + targetNameForChat +
                 " | Base chance: " + FormatPercent(catchChancePercent) + "%" +
                 " | Mutations: " + (rolledMutations.Count == 0 ? "None" : string.Join(" + ", rolledMutations.ToArray())) +
+                " | Mutation luck: " + mutationLuckPercent.ToString("0.########", CultureInfo.InvariantCulture) + "%"
                 " | Combined odds denominator: " + FormatOddsDenominator(combinedOddsDenominator) +
                 " | Collection update: " + collectionUpdate +
                 " | Unique collection count: " + collection.Count +
@@ -621,6 +622,38 @@ public class CPHInline
         foreach (string value in new string[] { "Golden", "Frozen", "Void", "Rainbow", "Celestial", "Corrupted", "Just_" })
             if (string.Equals(value, name, StringComparison.OrdinalIgnoreCase)) return value;
         return "";
+    }
+
+    private double GetMutationLuckPercent(JObject catcher, JObject config)
+    {
+        long successfulCatches = Math.Max(0L, ReadLong(catcher == null ? null : catcher["successfulCatches"]));
+        JArray rows = config == null ? null : config["catcherProgression"] as JArray;
+        if (rows == null || rows.Count == 0) return 0.0;
+
+        JObject selected = null;
+        foreach (JToken token in rows)
+        {
+            JObject row = token as JObject;
+            if (row == null) continue;
+            long requiredCatches = ReadLong(row["catches"]);
+            if (successfulCatches >= requiredCatches) selected = row;
+            else break;
+        }
+        if (selected == null) return 0.0;
+
+        double luck = Math.Max(0.0, ReadDouble(selected["mutationLuck"], 0.0));
+        long lastThreshold = Math.Max(0L, ReadLong(selected["catches"]));
+        int lastLevel = (int)Math.Max(1L, ReadLong(selected["level"]));
+
+        // The configured table defines early progression. After its final row,
+        // levels continue every five successful catches with +0.01 percentage
+        // points per level, matching the extension engine's progression rule.
+        if (selected == rows[rows.Count - 1] && successfulCatches > lastThreshold)
+        {
+            long extraLevels = (successfulCatches - lastThreshold) / 5L;
+            luck += extraLevels * 0.01;
+        }
+        return Math.Max(0.0, luck);
     }
 
     private double GetDefaultMutationChance(string mutation)
