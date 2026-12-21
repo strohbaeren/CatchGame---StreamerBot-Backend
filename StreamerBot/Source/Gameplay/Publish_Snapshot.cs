@@ -237,20 +237,20 @@ public class CPHInline
     private Dictionary<string, JObject> BuildTwitchProfiles(JObject players)
     {
         Dictionary<string, JObject> profiles = new Dictionary<string, JObject>(StringComparer.OrdinalIgnoreCase);
-        HashSet<string> userIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        List<string> userIds = new List<string>();
         foreach (JProperty entry in players.Properties())
         {
             JObject player = entry.Value as JObject;
             if (player == null) continue;
             string playerId = (string)player["twitchUserId"] ?? entry.Name;
-            if (!string.IsNullOrWhiteSpace(playerId)) userIds.Add(playerId);
+            if (!string.IsNullOrWhiteSpace(playerId)) AddUnique(userIds, playerId);
             JArray collection = player["collection"] as JArray;
             if (collection == null) continue;
             foreach (JToken token in collection)
             {
                 JObject item = token as JObject;
                 string targetId = item == null ? "" : (string)item["targetUserId"] ?? "";
-                if (!string.IsNullOrWhiteSpace(targetId)) userIds.Add(targetId);
+                if (!string.IsNullOrWhiteSpace(targetId)) AddUnique(userIds, targetId);
             }
         }
         foreach (string userId in userIds)
