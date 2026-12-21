@@ -1,0 +1,915 @@
+[
+  {
+    "actionName": "CatchGame - Test Config",
+    "actionId": "d30cbbcf-3590-4a4a-b64e-c3963bc373dd",
+    "sourceFile": "StreamerBot/Source/Tests/Setup/Test_Config.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Setup Player Data",
+    "actionId": "63dd4d12-8c42-4cf4-9ef7-bbd722d89718",
+    "sourceFile": "StreamerBot/Source/Setup/Setup_Player_Data.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Test Player Data",
+    "actionId": "a7db9860-93bb-4a4e-942b-4ad32ee2609c",
+    "sourceFile": "StreamerBot/Source/Tests/Gameplay/Test_Player_Data.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Test Player Manager",
+    "actionId": "01d73b4a-6ac1-47a6-a494-596192671e6f",
+    "sourceFile": "StreamerBot/Source/Tests/Gameplay/Test_Player_Manager.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Register Chatter",
+    "actionId": "f455c948-50bc-41de-aedc-523205566aa6",
+    "sourceFile": "StreamerBot/Source/Gameplay/Register_Chatter.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Track Watchtime",
+    "actionId": "6ab0a948-29bd-418a-b78d-d5a39b88d466",
+    "sourceFile": "StreamerBot/Source/Progression/Track_Watchtime.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Track Followtime",
+    "actionId": "c56364e9-15c3-4152-907f-8165f5aec62f",
+    "sourceFile": "StreamerBot/Source/Progression/Track_Followtime.cs",
+    "subActionIndex": 1,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Register Follow",
+    "actionId": "30ce0179-c1d8-4d25-9a8b-575838d4d0eb",
+    "sourceFile": "StreamerBot/Source/Progression/Register_Follow.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Test Player ID",
+    "actionId": "5336de87-d8f8-4962-8a75-bf5b38e159cd",
+    "sourceFile": "StreamerBot/Source/Tests/Gameplay/Test_Player_ID.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Test Follow Lookup",
+    "actionId": "d7858adf-6180-4589-8662-06e150c7cbd6",
+    "sourceFile": "StreamerBot/Source/Tests/Progression/Test_Follow_Lookup.cs",
+    "subActionIndex": 2,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Check One Follow",
+    "actionId": "4765b00f-b645-4c60-bf31-727352cae1d2",
+    "sourceFile": "StreamerBot/Source/Progression/Check_One_Follow.cs",
+    "subActionIndex": 1,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Test Dynamic Follow",
+    "actionId": "05f3be4a-3803-4686-a7b0-dcef73fc2b9a",
+    "sourceFile": "StreamerBot/Source/Tests/Progression/Test_Dynamic_Follow.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Check All Follows",
+    "actionId": "ac6ce162-1d0d-49bf-855f-841fa48fce0f",
+    "sourceFile": "StreamerBot/Source/Progression/Check_All_Follows.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Test Track Followtime",
+    "actionId": "8261ff64-09b4-43b4-932a-81b88a3230d8",
+    "sourceFile": "StreamerBot/Source/Tests/Progression/Test_Track_Followtime.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Update Sub",
+    "actionId": "a5aec4a7-5583-435a-b260-df1ef73b65e0",
+    "sourceFile": "StreamerBot/Source/Progression/Update_Sub.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Test Sub Access",
+    "actionId": "035314bc-eaa2-4a62-81eb-f3d78e5d3750",
+    "sourceFile": "StreamerBot/Source/Tests/Progression/Test_Sub_Access.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Test Sub",
+    "actionId": "8cec11f0-1192-4ee2-849a-9f0bd5614b0e",
+    "sourceFile": "StreamerBot/Source/Tests/Progression/Test_Sub.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Check Sub Status",
+    "actionId": "dcfb848e-a113-4ce8-8f8c-72ed4e9f1660",
+    "sourceFile": "StreamerBot/Source/Progression/Check_Sub_Status.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Track Twitch Roles",
+    "actionId": "1b81e0af-79ea-4b4d-aa11-cdb52cc29612",
+    "sourceFile": "StreamerBot/Source/Progression/Track_Twitch_Roles.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Sync Twitch Roles",
+    "actionId": "1836be26-9afe-4b52-aa45-73b3fb8674ec",
+    "sourceFile": "StreamerBot/Source/Progression/Sync_Twitch_Roles.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Test Sub Event IDs",
+    "actionId": "933dfaaf-12db-436e-8c82-6999da7281f8",
+    "sourceFile": "StreamerBot/Source/Tests/Progression/Test_Sub_Event_IDs.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Track Achievement Badges",
+    "actionId": "19519b05-e588-4010-8e64-676ccdc8006a",
+    "sourceFile": "StreamerBot/Source/Progression/Track_Achievement_Badges.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Test Hype Train",
+    "actionId": "a8b100ca-1926-4032-b9b2-9a8c023bfc72",
+    "sourceFile": "StreamerBot/Source/Tests/Gameplay/Test_Hype_Train.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Track Hype Train Leaders",
+    "actionId": "3ff4e434-afd8-4e73-a2ed-5117984b5394",
+    "sourceFile": "StreamerBot/Source/Gameplay/Track_Hype_Train_Leaders.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Calculate Catch Difficulty",
+    "actionId": "b0308aa9-5588-4a8d-ae00-15682ad3835f",
+    "sourceFile": "StreamerBot/Source/Gameplay/Calculate_Catch_Difficulty.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Test Catch Calculation",
+    "actionId": "d8f80465-f82f-44ea-b096-333e1578ab0d",
+    "sourceFile": "StreamerBot/Source/Tests/Gameplay/Test_Catch_Calculation.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Test Subscription Chat Sync",
+    "actionId": "d4f0d2f6-47f5-4cb8-9e11-441cc86babac",
+    "sourceFile": "StreamerBot/Source/Tests/Progression/Test_Subscription_Chat_Sync.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Execute Catch",
+    "actionId": "5385fe0b-92c2-4bf3-bc29-0fd502f4750a",
+    "sourceFile": "StreamerBot/Source/Gameplay/Execute_Catch.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Initialize Catch Config",
+    "actionId": "7d11e64e-ce61-4852-b985-93c2b0e96156",
+    "sourceFile": "StreamerBot/Source/Setup/Initialize_Catch_Config.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Test Catch Command",
+    "actionId": "cd559cef-34c6-4fef-aa10-ec70f43a3320",
+    "sourceFile": "StreamerBot/Source/Tests/Gameplay/Test_Catch_Command.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Show Catch Stats",
+    "actionId": "ff975d9d-a39e-492d-a14b-74640249b7f2",
+    "sourceFile": "StreamerBot/Source/Gameplay/Show_Catch_Stats.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Test Catch Stats",
+    "actionId": "e40bdda3-cd70-4f70-8fdb-d6c39a8b92b3",
+    "sourceFile": "StreamerBot/Source/Tests/Gameplay/Test_Catch_Stats.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Show Collection",
+    "actionId": "978075ef-cd48-43cf-8ea9-2c94092672c0",
+    "sourceFile": "StreamerBot/Source/Gameplay/Show_Collection.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Test Collection",
+    "actionId": "921da87d-14aa-453b-b22e-6bcd0b9040b3",
+    "sourceFile": "StreamerBot/Source/Tests/Gameplay/Test_Collection.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Collection Cleanup",
+    "actionId": "b163f807-6d3f-471e-bbcc-d14cfd666a75",
+    "sourceFile": "StreamerBot/Source/Gameplay/Collection_Cleanup.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Show Top Catchers",
+    "actionId": "937c7e72-ae19-407e-a1a1-30c34299ced7",
+    "sourceFile": "StreamerBot/Source/Gameplay/Show_Top_Catchers.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Test Top Catchers",
+    "actionId": "cf8a5b87-e771-4bd5-8fd1-5fc5233de053",
+    "sourceFile": "StreamerBot/Source/Tests/Gameplay/Test_Top_Catchers.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Initialize Trait Config",
+    "actionId": "c3870fbc-37ff-4de0-b722-c3068b837e34",
+    "sourceFile": "StreamerBot/Source/Setup/Initialize_Trait_Config.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Roll Trait",
+    "actionId": "d9317177-9c95-4050-ac36-2738f66da597",
+    "sourceFile": "StreamerBot/Source/Traits/Roll_Trait.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Test Trait Roll",
+    "actionId": "8de24a6e-22de-4b36-95a4-1811123c583f",
+    "sourceFile": "StreamerBot/Source/Tests/Traits/Test_Trait_Roll.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Test Critical Mutation Stuff",
+    "actionId": "370c388b-c624-46fc-993c-f7d9408ae4c6",
+    "sourceFile": "StreamerBot/Source/Tests/Traits/Test_Critical_Mutation_Stuff.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Management Core",
+    "actionId": "6f75d783-8120-4f42-8ff7-d42059841e2c",
+    "sourceFile": "StreamerBot/Source/Gameplay/Management_Core.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Initialize Management Config",
+    "actionId": "49ce179a-8107-48b7-8413-cf945defe7f1",
+    "sourceFile": "StreamerBot/Source/Setup/Initialize_Management_Config.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Admin - CGAddCatches",
+    "actionId": "8c11d6cd-405f-413c-9091-b6d85565821c",
+    "sourceFile": "StreamerBot/Source/Administration/Admin_CGAddCatches.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Admin - CGSetCatches",
+    "actionId": "852e67f0-a7dd-475c-946c-8c58e507487a",
+    "sourceFile": "StreamerBot/Source/Administration/Admin_CGSetCatches.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Admin - CGSetWatchtime",
+    "actionId": "7a4e9721-045b-4f99-9b32-82981953d46c",
+    "sourceFile": "StreamerBot/Source/Progression/Admin_CGSetWatchtime.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Admin - CGResetProgress",
+    "actionId": "b7956ea6-83da-4f89-aa83-1ae96f898962",
+    "sourceFile": "StreamerBot/Source/Administration/Admin_CGResetProgress.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Admin - CGTrait",
+    "actionId": "123e90f2-b7e1-4601-a7bd-bccd6dc8e9af",
+    "sourceFile": "StreamerBot/Source/Traits/Admin_CGTrait.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Admin - CGClearTrait",
+    "actionId": "b6786bc6-aa47-40a9-af66-7710127637a6",
+    "sourceFile": "StreamerBot/Source/Traits/Admin_CGClearTrait.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Admin - CGResetTraitCooldown",
+    "actionId": "8c37d1b0-5bc4-4ef3-82ad-5f77b8bd6125",
+    "sourceFile": "StreamerBot/Source/Traits/Admin_CGResetTraitCooldown.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Admin - CGGrant",
+    "actionId": "d616ce17-1693-4988-b000-d79a388522dd",
+    "sourceFile": "StreamerBot/Source/Administration/Admin_CGGrant.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Admin - CGRemove",
+    "actionId": "e69ae637-a3fe-414e-b4ac-5752e1fc4e95",
+    "sourceFile": "StreamerBot/Source/Administration/Admin_CGRemove.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Admin - CGClearCollection",
+    "actionId": "4b606dd8-e940-43b9-bfcb-ccf616023e2f",
+    "sourceFile": "StreamerBot/Source/Administration/Admin_CGClearCollection.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Admin - CGHelp",
+    "actionId": "5a9d03e6-7fbd-47f1-aefb-f248407a7f2c",
+    "sourceFile": "StreamerBot/Source/Administration/Admin_CGHelp.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Admin - CGProfile",
+    "actionId": "0db14a79-fa10-4b26-9844-beb5b80a29a9",
+    "sourceFile": "StreamerBot/Source/Administration/Admin_CGProfile.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Show Traits",
+    "actionId": "86e94df5-d9a2-47e6-bb22-35c24e824227",
+    "sourceFile": "StreamerBot/Source/Traits/Show_Traits.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Show Mutations",
+    "actionId": "b4e8835a-92f4-41b0-8b62-0304d491f80e",
+    "sourceFile": "StreamerBot/Source/Traits/Show_Mutations.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "TwitchCatchGame - Import StreamElements Watchtime",
+    "actionId": "1264e943-15c9-46e5-b896-2d0112ed0af6",
+    "sourceFile": "StreamerBot/Source/Progression/TwitchImport_StreamElements_Watchtime.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.Net.Http.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.Core.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Admin - CGSetModTime",
+    "actionId": "466b1b60-3fe0-490a-be83-b637c15c8228",
+    "sourceFile": "StreamerBot/Source/Progression/Admin_CGSetModTime.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Admin - CGSetHeadModTime",
+    "actionId": "14f3f793-8b7b-44b1-8ad5-70de4e0a10c9",
+    "sourceFile": "StreamerBot/Source/Progression/Admin_CGSetHeadModTime.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Admin - CGClearAllCollections",
+    "actionId": "8a4accb2-406e-4678-b218-948b47ef57de",
+    "sourceFile": "StreamerBot/Source/Administration/Admin_CGClearAllCollections.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Admin - CGSetCatchPercent",
+    "actionId": "c29afea5-b66e-4e8d-abc6-159f3e5686e5",
+    "sourceFile": "StreamerBot/Source/Administration/Admin_CGSetCatchPercent.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true,
+    "commandId": "c1666726-9a1e-41c4-a173-5976eb693d19",
+    "triggerId": "b8b4d5d9-7996-49d4-a0e1-7fc4c3ca696f",
+    "commandName": "CGSetCatchPercent",
+    "commandText": "!cgsetcatchpercent",
+    "operation": "SetCatchPercent"
+  },
+  {
+    "actionName": "CatchGame - Admin - CGRecalculate",
+    "actionId": "070429cb-ceb7-4827-938f-bff213e29156",
+    "sourceFile": "StreamerBot/Source/Administration/Admin_CGRecalculate.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true,
+    "commandId": "46dd7b4a-c9e4-483e-8670-5774ae054990",
+    "triggerId": "b9f79db9-2224-451e-9460-3850f49d7758",
+    "commandName": "CGRecalculate",
+    "commandText": "!cgrecalculate",
+    "operation": "Recalculate"
+  },
+  {
+    "actionName": "CatchGame - Admin - CGTenureAudit",
+    "actionId": "155baf46-3b5e-4112-85a2-b0dd8f6eadf8",
+    "sourceFile": "StreamerBot/Source/Administration/Admin_CGTenureAudit.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true,
+    "commandId": "82f91e50-3967-45ee-befe-d2e466b74a32",
+    "triggerId": "6a422513-b28a-4eb7-9363-761be8b61241",
+    "commandName": "CGTenureAudit",
+    "commandText": "!cgtenureaudit",
+    "operation": "TenureAudit"
+  },
+  {
+    "actionName": "CatchGame - Publish Snapshot",
+    "actionId": "5c81f7e3-2d44-4c4a-9b77-6f6d88e2a101",
+    "sourceFile": "StreamerBot/Source/Gameplay/Publish_Snapshot.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Admin - CGSilent",
+    "actionId": "a0c4e71b-0d5c-4b92-8d8e-39c3c4e9f9a0",
+    "sourceFile": "StreamerBot/Source/Administration/Admin_CGSilent.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true,
+    "commandId": "b7d0c4d3-6a1a-4b9e-bf0a-9a6e6c6f2d3e",
+    "commandName": "CGSilent",
+    "commandText": "!cgsilent",
+    "triggerId": "e8d8d8c0-2f88-44f8-93a0-7e9e1a3b6c5d"
+  }
+]
