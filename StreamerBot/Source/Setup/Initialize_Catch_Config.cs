@@ -88,6 +88,7 @@ public class CPHInline
             ["traitMutationMultipliers"] = targetTraits,
             ["catcherTraitMutationMultipliers"] = catcherTraits,
             ["announceFailedCatches"] = false,
+            ["deleteCatchCommandMessages"] = false,
             ["notes"] = "Mutation chances are percentages. Prismatic/Rainbow x2, Golden Soul/Golden x3, Voidborn/Void x3, and Celestial Bloodline/Celestial x2 are catcher-side: the trait holder receives the bonus when catching someone else. Critical is catcher-side and sets Just_ to exactly 5% (100x its 0.05% base chance). Just_ is exempt from mutation-level luck increases. Mutation rolls are independent and can stack."
         };
     }
