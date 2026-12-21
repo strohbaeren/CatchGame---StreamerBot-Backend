@@ -83,6 +83,26 @@ public class CPHInline
                 return false;
             }
 
+            JObject config = JObject.Parse(File.ReadAllText(configPath));
+            JObject commandConfig = config["catchCommand"] as JObject;
+            bool deleteCatchCommandMessages = !testMode &&
+                ReadBool(commandConfig == null ? null : commandConfig["deleteCatchCommandMessages"]);
+            if (deleteCatchCommandMessages)
+            {
+                string catchMessageId = GetStringArg("msgId", "");
+                if (!string.IsNullOrWhiteSpace(catchMessageId))
+                {
+                    bool deleted = CPH.TwitchDeleteChatMessage(catchMessageId, true);
+                    if (!deleted) deleted = CPH.TwitchDeleteChatMessage(catchMessageId, false);
+                    if (!deleted)
+                        CPH.LogWarn("Silent catch mode is enabled, but Twitch did not delete the !catch message " + catchMessageId + ".");
+                }
+                else
+                {
+                    CPH.LogWarn("Silent catch mode is enabled, but this chat event did not provide msgId.");
+                }
+            }
+
             JObject initialRoot = JObject.Parse(File.ReadAllText(playersPath));
             JObject initialPlayers = initialRoot["players"] as JObject;
             if (initialPlayers == null)
@@ -140,8 +160,6 @@ public class CPHInline
                 return false;
             }
 
-            JObject config = JObject.Parse(File.ReadAllText(configPath));
-            JObject commandConfig = config["catchCommand"] as JObject;
             bool announceFailedCatches = ReadBool(commandConfig == null ? null : commandConfig["announceFailedCatches"]);
             string targetTrait = NormalizeTrait(GetTraitName(target["activeTrait"]));
             JObject mutationChanceConfig = commandConfig == null ? null : commandConfig["mutationChancePercent"] as JObject;
