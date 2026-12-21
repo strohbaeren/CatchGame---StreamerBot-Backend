@@ -33,6 +33,22 @@ def main():
     payload = json.loads(gzip.decompress(raw[4:]))
     data = payload["data"]
 
+    # Background tracking must start immediately after import. Setup also
+    # enables these timers, but the exported package should not depend on
+    # the broadcaster running Setup again.
+    required_timers = {
+        "CatchGame - Follow Check",
+        "CatchGame - Sub Check",
+        "CatchGame - Twitch Role Check",
+    }
+    found_timers = set()
+    for timer in data.get("timers", []):
+        if timer.get("name") in required_timers:
+            timer["enabled"] = True
+            found_timers.add(timer["name"])
+    if found_timers != required_timers:
+        raise ValueError("Missing required background timers: " + str(sorted(required_timers - found_timers)))
+
     payload["meta"]["version"] = "1.2.0"
     payload["meta"]["description"] = (
         "Twitch Catch Game 1.2.0: local Streamer.bot-authoritative calculations and player data, "
