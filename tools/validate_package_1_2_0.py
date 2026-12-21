@@ -108,7 +108,7 @@ assert "1.0 + mutationLuckBonus" in execute_catch
 assert 'mutation == "Just_" ? 1.0' in execute_catch
 assert '? 5.0' in execute_catch
 assert "PublishCatchGameEvent" in execute_catch
-assert '["event"] = eventType' in execute_catch
+assert '["event"] = "CatchGame"' in execute_catch
 assert '["events"]' in execute_catch
 assert "Catch chance:" not in execute_catch
 
