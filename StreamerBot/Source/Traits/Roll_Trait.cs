@@ -162,6 +162,9 @@ public class CPHInline
             File.Copy(playersPath, playersPath + ".bak", true);
             File.WriteAllText(playersPath, root.ToString());
 
+            // Publish the refreshed active-trait profile after the saved roll.
+            if (!testMode) CPH.RunAction("CatchGame - Publish Snapshot", true);
+
             CPH.SetArgument("traitRollOutcome", "Rolled");
             CPH.SetArgument("traitRollSelectedName", traitName);
             CPH.SetArgument("traitRollSelectedTier", tierName);
