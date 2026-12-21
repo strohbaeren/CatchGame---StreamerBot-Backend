@@ -317,6 +317,29 @@ public class CPHInline
             catcher["successfulCatches"] = successfulCatches + 1;
             catcher["lastCatchUtc"] = DateTimeOffset.UtcNow.ToString("o", CultureInfo.InvariantCulture);
 
+            // Keep a small recent activity history for the display-only extension.
+            // This is written by Streamer.bot alongside the authoritative player data.
+            JArray recentEvents = root["events"] as JArray;
+            if (recentEvents == null)
+            {
+                recentEvents = new JArray();
+                root["events"] = recentEvents;
+            }
+            recentEvents.Add(new JObject
+            {
+                ["type"] = "catch",
+                ["catcherId"] = catcherId,
+                ["catcher"] = catcherDisplay,
+                ["targetId"] = resolvedTargetId,
+                ["target"] = targetNameForChat,
+                ["tier"] = rarityTier,
+                ["rarity"] = double.IsInfinity(combinedOddsDenominator) || double.IsNaN(combinedOddsDenominator)
+                    ? 0.0 : combinedOddsDenominator,
+                ["mutations"] = mutationArray.DeepClone(),
+                ["occurredAtUtc"] = DateTimeOffset.UtcNow.ToString("o", CultureInfo.InvariantCulture)
+            });
+            while (recentEvents.Count > 50) recentEvents.RemoveAt(0);
+
             File.Copy(playersPath, playersPath + ".bak", true);
             File.WriteAllText(playersPath, root.ToString());
 
