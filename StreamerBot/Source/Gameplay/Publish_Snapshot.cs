@@ -210,7 +210,7 @@ public class CPHInline
             JArray collection = player["collection"] as JArray;
             double points = 0.0;
             int uniqueCollectibles = collection == null ? 0 : collection.Count;
-            System.Collections.Generic.HashSet<string> uniquePeople = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            List<string> uniquePeople = new List<string>();
             if (collection != null)
             {
                 foreach (JToken itemToken in collection)
@@ -218,7 +218,7 @@ public class CPHInline
                     JObject item = itemToken as JObject;
                     if (item == null) continue;
                     string targetId = (string)item["targetUserId"] ?? (string)item["username"] ?? "";
-                    if (!string.IsNullOrWhiteSpace(targetId)) uniquePeople.Add(targetId);
+                    if (!string.IsNullOrWhiteSpace(targetId)) AddUnique(uniquePeople, targetId);
                     double odds = ReadDouble(item["combinedOddsDenominator"], 0.0);
                     if (odds <= 0.0 || double.IsNaN(odds) || double.IsInfinity(odds))
                         odds = ReadDouble(item["baseOddsDenominator"], 0.0);
@@ -266,10 +266,17 @@ public class CPHInline
         return result;
     }
 
+    private void AddUnique(List<string> values, string value)
+    {
+        foreach (string existing in values)
+            if (string.Equals(existing, value, StringComparison.OrdinalIgnoreCase)) return;
+        values.Add(value);
+    }
+
     private JObject GetCollectionSummary(JArray collection)
     {
         int count = collection == null ? 0 : collection.Count;
-        System.Collections.Generic.HashSet<string> uniqueTargets = new System.Collections.Generic.HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        List<string> uniqueTargets = new List<string>();
         double rarestDenominator = 0.0;
         if (collection != null)
         {
@@ -278,7 +285,7 @@ public class CPHInline
                 JObject item = token as JObject;
                 if (item == null) continue;
                 string targetId = (string)item["targetUserId"] ?? (string)item["username"] ?? "";
-                if (!string.IsNullOrWhiteSpace(targetId)) uniqueTargets.Add(targetId);
+                if (!string.IsNullOrWhiteSpace(targetId)) AddUnique(uniqueTargets, targetId);
                 double denominator = ReadDouble(item["combinedOddsDenominator"], ReadDouble(item["baseOddsDenominator"], 0.0));
                 if (denominator > rarestDenominator && !double.IsInfinity(denominator) && !double.IsNaN(denominator))
                     rarestDenominator = denominator;
