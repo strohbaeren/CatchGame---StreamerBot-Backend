@@ -70,6 +70,13 @@ public class CPHInline
                 if (id.Length > 0) leaderboardRanks[id] = i + 1;
             }
 
+            double priorCatchChancePercent = -1.0;
+            bool hadPriorCatchChancePercent = CPH.TryGetArg("catchChancePercent", out priorCatchChancePercent);
+            string priorTargetUserId = "";
+            string priorTargetUsername = "";
+            bool hadPriorTargetUserId = CPH.TryGetArg("targetUserId", out priorTargetUserId);
+            bool hadPriorTargetUsername = CPH.TryGetArg("targetUsername", out priorTargetUsername);
+
             JArray publicPlayers = new JArray();
             foreach (JProperty entry in players.Properties())
             {
@@ -80,6 +87,20 @@ public class CPHInline
                 JObject collectionSummary = GetCollectionSummary(player["collection"] as JArray);
                 string playerId = (string)player["twitchUserId"] ?? entry.Name;
                 int leaderboardRank = leaderboardRanks.ContainsKey(playerId) ? leaderboardRanks[playerId] : 0;
+
+                // Reuse the exact authoritative calculator used by !catch so the
+                // profile's difficulty and success percentage cannot drift.
+                double catchDifficulty = 1.0;
+                double catchChancePercent = -1.0;
+                CPH.SetArgument("targetUserId", entry.Name);
+                CPH.SetArgument("targetUsername", (string)player["username"] ?? "");
+                CPH.SetArgument("catchSilentCalculation", true);
+                if (CPH.RunAction("CatchGame - Calculate Catch Difficulty", true))
+                {
+                    CPH.TryGetArg("catchDifficultyMultiplier", out catchDifficulty);
+                    CPH.TryGetArg("catchChancePercent", out catchChancePercent);
+                }
+                CPH.SetArgument("catchSilentCalculation", false);
 
                 JObject publicProfile = new JObject
                 {
@@ -98,6 +119,8 @@ public class CPHInline
                     ["catchesUntilNextLevel"] = progress["catchesUntilNextLevel"],
                     ["progressPercent"] = progress["progressPercent"],
                     ["nextLevel"] = progress["nextLevel"],
+                    ["catchDifficultyMultiplier"] = catchDifficulty,
+                    ["catchChancePercent"] = catchChancePercent,
                     ["rankName"] = GetRankName(player, config, now),
                     ["activeTrait"] = GetTraitName(player["activeTrait"]),
                     ["traitTier"] = GetTraitTier(GetTraitName(player["activeTrait"]), config),
@@ -107,6 +130,12 @@ public class CPHInline
                 };
                 publicPlayers.Add(publicProfile);
             }
+
+            // Do not leak the per-player calculator arguments back into the caller
+            // (for example, the catch command that requested this snapshot).
+            CPH.SetArgument("catchChancePercent", hadPriorCatchChancePercent ? priorCatchChancePercent : -1.0);
+            CPH.SetArgument("targetUserId", hadPriorTargetUserId ? priorTargetUserId : "");
+            CPH.SetArgument("targetUsername", hadPriorTargetUsername ? priorTargetUsername : "");
 
             JArray publicLeaderboard = new JArray();
             int topCount = Math.Min(10, leaderboardRows.Count);

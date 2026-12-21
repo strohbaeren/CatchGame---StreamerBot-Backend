@@ -12,6 +12,12 @@ public class CPHInline
 {
     public bool Execute()
     {
+        bool silentCalculation = false;
+        try
+        {
+            CPH.TryGetArg("catchSilentCalculation", out silentCalculation);
+        }
+        catch { }
         try
         {
             string targetUserId = "";
@@ -32,7 +38,7 @@ public class CPHInline
 
             if (!File.Exists(playersPath) || !File.Exists(configPath))
             {
-                CPH.LogInfo("Catch calculation failed: players.json or config.json is missing.");
+                if (!silentCalculation) CPH.LogInfo("Catch calculation failed: players.json or config.json is missing.");
                 return false;
             }
 
@@ -41,7 +47,7 @@ public class CPHInline
             JObject players = root["players"] as JObject;
             if (players == null)
             {
-                CPH.LogInfo("Catch calculation failed: players object is missing.");
+                if (!silentCalculation) CPH.LogInfo("Catch calculation failed: players object is missing.");
                 return false;
             }
 
@@ -71,7 +77,7 @@ public class CPHInline
             }
             if (player == null)
             {
-                CPH.LogInfo("Catch calculation failed: target player was not found. Supply targetUserId or targetUsername.");
+                if (!silentCalculation) CPH.LogInfo("Catch calculation failed: target player was not found. Supply targetUserId or targetUsername.");
                 return false;
             }
 
@@ -81,14 +87,14 @@ public class CPHInline
             JObject catchConfig = config["catch"] as JObject;
             if (catchConfig == null)
             {
-                CPH.LogInfo("Catch calculation failed: config.catch is missing.");
+                if (!silentCalculation) CPH.LogInfo("Catch calculation failed: config.catch is missing.");
                 return false;
             }
 
             JObject ranks = catchConfig["difficultyMultipliers"] as JObject;
             if (ranks == null)
             {
-                CPH.LogInfo("Catch calculation failed: catch.difficultyMultipliers is missing.");
+                if (!silentCalculation) CPH.LogInfo("Catch calculation failed: catch.difficultyMultipliers is missing.");
                 return false;
             }
             JObject moderator = player["moderator"] as JObject;
@@ -176,7 +182,7 @@ public class CPHInline
                 }
                 else
                 {
-                    CPH.LogInfo("Subscription live tenure accrual skipped: missing/invalid paid-through or last-updated timestamp. Stored lifetime was preserved.");
+                    if (!silentCalculation) CPH.LogInfo("Subscription live tenure accrual skipped: missing/invalid paid-through or last-updated timestamp. Stored lifetime was preserved.");
                 }
             }
             double subscriptionMonths = SecondsToMonths(subscriptionSeconds);
@@ -302,29 +308,29 @@ public class CPHInline
             CPH.SetArgument("catchModeratorMonths", moderatorMonths);
             CPH.SetArgument("catchHeadModeratorMonths", headModeratorMonths);
 
-            CPH.LogInfo("=== CATCH DIFFICULTY CALCULATION ===");
-            CPH.LogInfo("Target: " + username + " | ID: " + resolvedId);
-            CPH.LogInfo("Rank: " + rankName + " | " + FormatMultiplier(rankMultiplier));
-            CPH.LogInfo("Watchtime: " + watchtimeHours.ToString("0.##", CultureInfo.InvariantCulture) + "h | " + FormatMultiplier(watchtimeMultiplier));
-            CPH.LogInfo("Follow tenure: " + followMonths.ToString("0.##", CultureInfo.InvariantCulture) + " months | " + FormatMultiplier(followMultiplier));
-            CPH.LogInfo("Follow source fields | IsFollowing: " + isFollowingNow + " | History initialized: " + ReadBool(player["followHistoryInitialized"]) + " | Stored seconds: " + storedFollowSeconds.ToString(CultureInfo.InvariantCulture) + " | Active session seconds: " + activeFollowSeconds.ToString(CultureInfo.InvariantCulture) + " | Follow started UTC: " + ((string)player["followStartedUtc"] ?? "missing"));
-            CPH.LogInfo("Subscription tenure: " + (isSubscribed ? subscriptionMonths.ToString("0.##", CultureInfo.InvariantCulture) + " months at current tier " + currentTier : "inactive") + " | " + FormatMultiplier(subscriptionMultiplier));
-            CPH.LogInfo("Subscription source fields | Active: " + isSubscribed + " | Tier: " + currentTier + " | Stored lifetime seconds: " + storedSubscriptionSeconds.ToString(CultureInfo.InvariantCulture) + " | Live accrual seconds: " + subscriptionLiveAccrualSeconds.ToString(CultureInfo.InvariantCulture) + " | Last updated: " + (subscription == null ? "missing" : ((string)subscription["lastUpdatedUtc"] ?? "missing")) + " | Paid through: " + (subscription == null ? "missing" : ((string)subscription["paidThroughUtc"] ?? "missing")) + " | Paid-through valid: " + hasValidPaidThrough);
-            CPH.LogInfo("Moderator tenure: " + moderatorMonths.ToString("0.##", CultureInfo.InvariantCulture) + " months | " + FormatMultiplier(moderatorMultiplier));
-            CPH.LogInfo("Head moderator tenure: " + headModeratorMonths.ToString("0.##", CultureInfo.InvariantCulture) + " months | " + FormatMultiplier(headModeratorMultiplier));
-            CPH.LogInfo("Role source fields | IsModerator: " + isModerator + " | Moderator seconds: " + moderatorSeconds.ToString(CultureInfo.InvariantCulture) + " | IsHeadModerator: " + isHeadModerator + " | Head moderator seconds: " + headModeratorSeconds.ToString(CultureInfo.InvariantCulture));
-            CPH.LogInfo("Achievement badge: " + highestBadge + " | " + FormatMultiplier(badgeMultiplier));
-            CPH.LogInfo("Active trait: " + (string.IsNullOrWhiteSpace(canonicalTraitName) ? "None" : canonicalTraitName) + " | " + FormatMultiplier(traitMultiplier));
-            CPH.LogInfo("Combined difficulty: " + difficulty.ToString("0.####", CultureInfo.InvariantCulture) + "x");
-            CPH.LogInfo("Manual catch override: " + (manualCatchOverrideActive ? manualCatchChancePercent.ToString("0.###", CultureInfo.InvariantCulture) + "%" : "inactive"));
-            CPH.LogInfo("Catch chance: " + chanceFraction);
-            CPH.LogInfo("Base rarity tier: " + rarityTier);
-            CPH.LogInfo("Calculation complete. Player data was not modified.");
+            if (!silentCalculation) CPH.LogInfo("=== CATCH DIFFICULTY CALCULATION ===");
+            if (!silentCalculation) CPH.LogInfo("Target: " + username + " | ID: " + resolvedId);
+            if (!silentCalculation) CPH.LogInfo("Rank: " + rankName + " | " + FormatMultiplier(rankMultiplier));
+            if (!silentCalculation) CPH.LogInfo("Watchtime: " + watchtimeHours.ToString("0.##", CultureInfo.InvariantCulture) + "h | " + FormatMultiplier(watchtimeMultiplier));
+            if (!silentCalculation) CPH.LogInfo("Follow tenure: " + followMonths.ToString("0.##", CultureInfo.InvariantCulture) + " months | " + FormatMultiplier(followMultiplier));
+            if (!silentCalculation) CPH.LogInfo("Follow source fields | IsFollowing: " + isFollowingNow + " | History initialized: " + ReadBool(player["followHistoryInitialized"]) + " | Stored seconds: " + storedFollowSeconds.ToString(CultureInfo.InvariantCulture) + " | Active session seconds: " + activeFollowSeconds.ToString(CultureInfo.InvariantCulture) + " | Follow started UTC: " + ((string)player["followStartedUtc"] ?? "missing"));
+            if (!silentCalculation) CPH.LogInfo("Subscription tenure: " + (isSubscribed ? subscriptionMonths.ToString("0.##", CultureInfo.InvariantCulture) + " months at current tier " + currentTier : "inactive") + " | " + FormatMultiplier(subscriptionMultiplier));
+            if (!silentCalculation) CPH.LogInfo("Subscription source fields | Active: " + isSubscribed + " | Tier: " + currentTier + " | Stored lifetime seconds: " + storedSubscriptionSeconds.ToString(CultureInfo.InvariantCulture) + " | Live accrual seconds: " + subscriptionLiveAccrualSeconds.ToString(CultureInfo.InvariantCulture) + " | Last updated: " + (subscription == null ? "missing" : ((string)subscription["lastUpdatedUtc"] ?? "missing")) + " | Paid through: " + (subscription == null ? "missing" : ((string)subscription["paidThroughUtc"] ?? "missing")) + " | Paid-through valid: " + hasValidPaidThrough);
+            if (!silentCalculation) CPH.LogInfo("Moderator tenure: " + moderatorMonths.ToString("0.##", CultureInfo.InvariantCulture) + " months | " + FormatMultiplier(moderatorMultiplier));
+            if (!silentCalculation) CPH.LogInfo("Head moderator tenure: " + headModeratorMonths.ToString("0.##", CultureInfo.InvariantCulture) + " months | " + FormatMultiplier(headModeratorMultiplier));
+            if (!silentCalculation) CPH.LogInfo("Role source fields | IsModerator: " + isModerator + " | Moderator seconds: " + moderatorSeconds.ToString(CultureInfo.InvariantCulture) + " | IsHeadModerator: " + isHeadModerator + " | Head moderator seconds: " + headModeratorSeconds.ToString(CultureInfo.InvariantCulture));
+            if (!silentCalculation) CPH.LogInfo("Achievement badge: " + highestBadge + " | " + FormatMultiplier(badgeMultiplier));
+            if (!silentCalculation) CPH.LogInfo("Active trait: " + (string.IsNullOrWhiteSpace(canonicalTraitName) ? "None" : canonicalTraitName) + " | " + FormatMultiplier(traitMultiplier));
+            if (!silentCalculation) CPH.LogInfo("Combined difficulty: " + difficulty.ToString("0.####", CultureInfo.InvariantCulture) + "x");
+            if (!silentCalculation) CPH.LogInfo("Manual catch override: " + (manualCatchOverrideActive ? manualCatchChancePercent.ToString("0.###", CultureInfo.InvariantCulture) + "%" : "inactive"));
+            if (!silentCalculation) CPH.LogInfo("Catch chance: " + chanceFraction);
+            if (!silentCalculation) CPH.LogInfo("Base rarity tier: " + rarityTier);
+            if (!silentCalculation) CPH.LogInfo("Calculation complete. Player data was not modified.");
             return true;
         }
         catch (Exception ex)
         {
-            CPH.LogInfo("Catch calculation error: " + ex.Message);
+            if (!silentCalculation) CPH.LogInfo("Catch calculation error: " + ex.Message);
             return false;
         }
     }
