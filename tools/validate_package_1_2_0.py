@@ -25,6 +25,11 @@ assert payload["meta"]["version"] == "1.2.0"
 assert len(data["actions"]) == 69, len(data["actions"])
 assert len(data["commands"]) == 26, len(data["commands"])
 assert len(data["timers"]) == 3, len(data["timers"])
+assert {timer["name"] for timer in data["timers"] if timer["enabled"]} == {
+    "CatchGame - Follow Check",
+    "CatchGame - Sub Check",
+    "CatchGame - Twitch Role Check",
+}
 assert len(data["queues"]) == 2, len(data["queues"])
 assert len(manifest) == 66, len(manifest)
 assert len({action["id"] for action in data["actions"]}) == len(data["actions"])
