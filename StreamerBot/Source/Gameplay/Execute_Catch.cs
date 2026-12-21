@@ -364,6 +364,9 @@ public class CPHInline
             PublishCatchGameEvent("catch", catcherId, catcherDisplay, resolvedTargetId,
                 targetNameForChat, rarityTier, rolledMutations, combinedOddsDenominator);
 
+            // Refresh profile, collection, and leaderboard after the authoritative save.
+            if (!testMode) CPH.RunAction("CatchGame - Publish Snapshot", true);
+
             CPH.SetArgument("catchSuccess", true);
             CPH.SetArgument("catcherSuccessfulCatches", successfulCatches + 1);
             CPH.SetArgument("catchMutations", string.Join(",", rolledMutations.ToArray()));
