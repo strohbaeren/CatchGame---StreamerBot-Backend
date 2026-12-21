@@ -911,5 +911,20 @@
     "commandName": "CGSilent",
     "commandText": "!cgsilent",
     "triggerId": "e8d8d8c0-2f88-44f8-93a0-7e9e1a3b6c5d"
+  },
+  {
+    "actionName": "CatchGame - Publish PubSub Message",
+    "actionId": "7d4f4b29-9a4e-4e91-9d2b-1d7e4a1c2f10",
+    "sourceFile": "StreamerBot/Source/Gameplay/Publish_PubSub_Message.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\\\..\\\\..\\\\..\\\\Windows\\\\Microsoft.NET\\\\Framework64\\\\v4.0.30319\\\\mscorlib.dll",
+      ".\\\\Newtonsoft.Json.dll",
+      "..\\\\..\\\\..\\\\..\\\\Windows\\\\Microsoft.NET\\\\Framework64\\\\v4.0.30319\\\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true,
+    "standaloneAction": true
   }
 ]
