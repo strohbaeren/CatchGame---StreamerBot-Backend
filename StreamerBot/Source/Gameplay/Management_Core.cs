@@ -85,6 +85,27 @@ public class CPHInline
             }
 
             List<string> args = ReadCommandArguments();
+            if (operation == "ToggleCatchSilent")
+            {
+                JObject catchCommand = config["catchCommand"] as JObject;
+                if (catchCommand == null)
+                {
+                    catchCommand = new JObject();
+                    config["catchCommand"] = catchCommand;
+                }
+
+                bool enabled = !ReadBool(catchCommand["deleteCatchCommandMessages"]);
+                catchCommand["deleteCatchCommandMessages"] = enabled;
+                File.Copy(configPath, configPath + ".bak", true);
+                File.WriteAllText(configPath, config.ToString(Newtonsoft.Json.Formatting.Indented));
+
+                SendCommandResponse(enabled
+                    ? "Silent catch mode is ON. Only !catch command messages will be deleted."
+                    : "Silent catch mode is OFF. !catch command messages will stay in chat.");
+                CPH.LogInfo("Silent catch mode toggled | Enabled: " + enabled + " | Caller: " + callerDisplay);
+                return true;
+            }
+
             if (operation == "Help")
             {
                 SendHelp(args, callerId, callerIsBroadcaster);
