@@ -187,17 +187,28 @@ public class CPHInline
             if (isSubscribed && tierTableName != "" && tierTables != null)
                 subscriptionMultiplier = GetTableMultiplier(tierTables[tierTableName] as JArray, subscriptionMonths, "months");
 
+            bool moderatorTenureActive = moderator != null &&
+                (ReadBool(moderator["moderatorTenureActive"]) || isModerator || isHeadModerator || isBroadcaster);
+            bool headModeratorTenureActive = moderator != null &&
+                (ReadBool(moderator["headModeratorTenureActive"]) || isHeadModerator || isBroadcaster);
+            bool broadcasterTenureActive = isBroadcaster ||
+                (moderator != null && ReadBool(moderator["isBroadcaster"]));
+
             long moderatorSeconds = moderator == null ? 0 : ReadLong(moderator["moderatorSeconds"]);
             long headModeratorSeconds = moderator == null ? 0 : ReadLong(moderator["headModeratorSeconds"]);
-            if (isModerator && moderator != null)
+            long broadcasterSeconds = moderator == null ? 0 : ReadLong(moderator["broadcasterSeconds"]);
+            if (moderatorTenureActive && moderator != null)
                 moderatorSeconds += ActiveSessionSeconds((string)moderator["moderatorStartedUtc"], now);
-            if (isHeadModerator && moderator != null)
+            if (headModeratorTenureActive && moderator != null)
                 headModeratorSeconds += ActiveSessionSeconds((string)moderator["headModeratorStartedUtc"], now);
+            if (broadcasterTenureActive && moderator != null)
+                broadcasterSeconds += ActiveSessionSeconds((string)moderator["broadcasterStartedUtc"], now);
             double moderatorMonths = SecondsToMonths(moderatorSeconds);
             double headModeratorMonths = SecondsToMonths(headModeratorSeconds);
-            double moderatorMultiplier = isModerator
+            double broadcasterMonths = SecondsToMonths(broadcasterSeconds);
+            double moderatorMultiplier = moderatorTenureActive
                 ? GetTableMultiplier(config["moderatorTenure"] as JArray, moderatorMonths, "months") : 1.0;
-            double headModeratorMultiplier = isHeadModerator
+            double headModeratorMultiplier = headModeratorTenureActive
                 ? GetTableMultiplier(config["headModeratorTenure"] as JArray, headModeratorMonths, "months") : 1.0;
 
             JObject badgeConfig = config["badges"] as JObject;
@@ -301,6 +312,7 @@ public class CPHInline
             CPH.SetArgument("catchSubscriptionPaidThroughValid", hasValidPaidThrough);
             CPH.SetArgument("catchModeratorMonths", moderatorMonths);
             CPH.SetArgument("catchHeadModeratorMonths", headModeratorMonths);
+            CPH.SetArgument("catchBroadcasterMonths", broadcasterMonths);
 
             CPH.LogInfo("=== CATCH DIFFICULTY CALCULATION ===");
             CPH.LogInfo("Target: " + username + " | ID: " + resolvedId);
@@ -312,7 +324,8 @@ public class CPHInline
             CPH.LogInfo("Subscription source fields | Active: " + isSubscribed + " | Tier: " + currentTier + " | Stored lifetime seconds: " + storedSubscriptionSeconds.ToString(CultureInfo.InvariantCulture) + " | Live accrual seconds: " + subscriptionLiveAccrualSeconds.ToString(CultureInfo.InvariantCulture) + " | Last updated: " + (subscription == null ? "missing" : ((string)subscription["lastUpdatedUtc"] ?? "missing")) + " | Paid through: " + (subscription == null ? "missing" : ((string)subscription["paidThroughUtc"] ?? "missing")) + " | Paid-through valid: " + hasValidPaidThrough);
             CPH.LogInfo("Moderator tenure: " + moderatorMonths.ToString("0.##", CultureInfo.InvariantCulture) + " months | " + FormatMultiplier(moderatorMultiplier));
             CPH.LogInfo("Head moderator tenure: " + headModeratorMonths.ToString("0.##", CultureInfo.InvariantCulture) + " months | " + FormatMultiplier(headModeratorMultiplier));
-            CPH.LogInfo("Role source fields | IsModerator: " + isModerator + " | Moderator seconds: " + moderatorSeconds.ToString(CultureInfo.InvariantCulture) + " | IsHeadModerator: " + isHeadModerator + " | Head moderator seconds: " + headModeratorSeconds.ToString(CultureInfo.InvariantCulture));
+            CPH.LogInfo("Broadcaster tenure: " + broadcasterMonths.ToString("0.##", CultureInfo.InvariantCulture) + " months | tracked (no separate multiplier configured)");
+            CPH.LogInfo("Role source fields | IsModerator: " + isModerator + " | Moderator tenure active: " + moderatorTenureActive + " | Moderator seconds: " + moderatorSeconds.ToString(CultureInfo.InvariantCulture) + " | IsHeadModerator: " + isHeadModerator + " | Head moderator tenure active: " + headModeratorTenureActive + " | Head moderator seconds: " + headModeratorSeconds.ToString(CultureInfo.InvariantCulture) + " | IsBroadcaster: " + isBroadcaster + " | Broadcaster seconds: " + broadcasterSeconds.ToString(CultureInfo.InvariantCulture));
             CPH.LogInfo("Achievement badge: " + highestBadge + " | " + FormatMultiplier(badgeMultiplier));
             CPH.LogInfo("Active trait: " + (string.IsNullOrWhiteSpace(canonicalTraitName) ? "None" : canonicalTraitName) + " | " + FormatMultiplier(traitMultiplier));
             CPH.LogInfo("Combined difficulty: " + difficulty.ToString("0.####", CultureInfo.InvariantCulture) + "x");
