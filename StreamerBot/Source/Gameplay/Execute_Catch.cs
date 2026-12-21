@@ -425,8 +425,7 @@ public class CPHInline
             };
             JObject envelope = new JObject
             {
-                ["timeStamp"] = DateTimeOffset.UtcNow.ToString("o", CultureInfo.InvariantCulture),
-                ["event"] = new JObject { ["source"] = "Custom", ["type"] = "CatchGame" },
+                ["event"] = "CatchGame",
                 ["data"] = data
             };
 
