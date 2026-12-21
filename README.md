@@ -4,11 +4,11 @@ This repository contains the **trusted, local game system** for the Catch Game T
 
 The design is intentionally local-first:
 
-- Streamer.bot on the broadcaster's PC owns the game rules, calculations, player records, collections, progression, traits, mutations, and leaderboards.
-- The authoritative player data stays in a local `players.json` file managed by Streamer.bot.
-- The Twitch Extension is a display layer. Viewer-side JavaScript may be inspected or modified, but it cannot write game state or decide game outcomes.
-- The broadcaster-side extension view connects to the broadcaster's local Streamer.bot instance, then publishes read-only game updates through Twitch Extension PubSub.
-- Catch commands continue to be processed by Streamer.bot from Twitch chat.
+- Streamer.bot on the broadcaster's PC owns all game rules, calculations, player records, collections, progression, traits, mutations, and leaderboard scoring.
+- The authoritative player data stays in local `players.json` and `config.json` files managed by Streamer.bot.
+- The Twitch Extension viewer page is display-only. Viewers can edit their own browser display, but those edits cannot change the shared game.
+- A broadcaster-only Live Config page connects to local Streamer.bot and forwards read-only updates through Twitch Extension PubSub.
+- Catch and trait commands continue to be processed from Twitch chat.
 
 There is **no hosted EBS, cloud database, or public game API** in the target design.
 
@@ -19,50 +19,66 @@ There is **no hosted EBS, cloud database, or public game API** in the target des
 - `StreamerBot/Source/Gameplay/` — Streamer.bot C# gameplay action source.
 - `StreamerBot/Source/Traits/` — Streamer.bot C# trait action source.
 - `StreamerBot/Source/Setup/` — configuration initialization and migration source.
-- `tests/` — calculation and data-integrity tests as implementation progresses.
+- `StreamerBot/Source/action-manifest.json` — source-to-package action mapping.
+- `tools/build_package_1_2_0.py` — reproducible package builder.
+- `tools/validate_package_1_2_0.py` — static package/source validator.
+- `tests/` — retained 1.1.8 test-action source references.
 
-## Migration status
+## Current migration status
 
-Work is in progress on `feature/server-authoritative-game-engine`.
+Development is happening on `feature/server-authoritative-game-engine`. The original `TwitchCatchGame` repository and its 1.1.8 setup remain untouched.
 
-Completed in this branch so far:
+Implemented in this branch:
 
-- Added the local-only security architecture and rules-port documentation.
-- Copied the 1.1.8 C# action sources into this repository as the starting point. The original `TwitchCatchGame` repository has not been modified.
-- Updated the new setup defaults to the finalized rank multipliers and current trait rarity assignments.
-- Added safe config migration for older rank values, legacy trait names/tiers, and the Just_ base-probability representation.
-- Updated the new catch action to apply catcher mutation luck correctly, keep Just_ fixed at 5% for Critical, keep displayed rarity based on base mutation odds, and use the low-spam success announcement.
-- Added a local Streamer.bot WebSocket event after catch results so the broadcaster relay can forward display-only updates.
+- Ported the 1.1.8 production C# action sources as the starting point.
+- Updated default rank multipliers, trait rarity assignments, mutation rates, and mutation-luck progression.
+- Added safe configuration migration so older settings receive missing defaults without overwriting unrelated user settings.
+- Moved catch chance calculation, success/failure rolls, mutation rolls, collection writes, progression, and leaderboard scoring into Streamer.bot.
+- Added the broadcaster-only `CatchGame - Publish Snapshot` action. It publishes sanitized profiles, collections, leaderboard data, public rates, and recent activity.
+- Added local `General.Custom` WebSocket events for catch results and snapshots.
+- Added `!cgsilent`. Broadcaster and authorized Head Mods can toggle deletion of incoming `!catch` command messages. It does not delete catch announcements or ordinary chat messages. Deletion tries the bot account first, then the broadcaster account.
+- Added a package builder and static validator for the new importable Streamer.bot package.
 
-Still to do before this is a working replacement:
+The companion `Streamer-Games` feature branch now contains:
+- a viewer page that only listens to Twitch Extension PubSub;
+- no browser-side game calculation engine or cloud API client;
+- a broadcaster Live Config page that uses the official Streamer.bot client, requests snapshots, and forwards updates to Twitch PubSub;
+- regression tests for the viewer security boundary.
 
-- Finish and verify all C# actions against the current Streamer.bot version.
-- Add the snapshot publisher and relay protocol for profiles, collections, feed, and leaderboard.
-- Build the broadcaster live view that connects to local Streamer.bot and publishes PubSub updates.
-- Replace the extension's EBS/API client and browser-side game engine with a read-only PubSub display client.
-- Add `!cgsilent`, complete management/permission integration, and test the full importable package.
-- Verify the loopback WebSocket connection from Twitch's embedded browser and test the complete flow in Streamer.bot.
+## Build and validate the Streamer.bot package
 
-The copied files are a **working migration baseline, not a finished replacement**. Do not import an in-development package over the working 1.1.8 setup until the replacement has been tested.
+From the repository root:
 
-Working branches:
+```bash
+python tools/build_package_1_2_0.py
+python -m pip install pygments
+python tools/validate_package_1_2_0.py
+```
 
-- `feature/server-authoritative-game-engine` — this repository.
-- `feature/display-only-catch-game` — the Twitch Extension repository.
+The package output is:
+
+`StreamerBot/Packages/CatchGame_StreamBot_1.2.0.sb`
+
+The package builder starts from the preserved 1.1.5 export baseline, applies the 1.1.8 action sources and current changes, and adds the snapshot publisher and `!cgsilent` action.
+
+## Still required before replacing the live 1.1.8 setup
+
+- Import the generated package into a separate Streamer.bot test profile and confirm all actions, commands, timers, queues, and C# scripts load.
+- Verify the local WebSocket connection from Twitch's embedded Live Config page.
+- Confirm the Twitch extension's allowed script domains include `cdn.jsdelivr.net` for the pinned official Streamer.bot client.
+- Configure the Twitch Extension Panel Viewer Path to `StreamerGames/games/catch-game/index.html` and Live Config Path to `StreamerGames/games/catch-game/live.html`.
+- Test catch, trait, collection, leaderboard, snapshot chunking, late viewer snapshots, and `!cgsilent` end to end.
+- Do not replace the working 1.1.8 setup until these tests pass.
 
 ## Security rules
 
 1. Never accept catch chance, mutation results, points, collection entries, traits, or progression values from a viewer's browser.
-2. Never expose a write endpoint or management action to viewer-side extension code.
-3. Validate Twitch chat event identity and management permissions inside Streamer.bot.
-4. Only Streamer.bot writes the authoritative player file.
-5. Treat all extension PubSub messages as display data, not commands.
-6. Keep Streamer.bot's local WebSocket Server restricted to loopback and password-protected. Never expose it to the public internet.
-7. The broadcaster-side extension view must be open and connected to relay live updates. This requirement will be verified during integration testing.
+2. Never expose a write endpoint or management action to viewer-side code.
+3. Keep Streamer.bot's WebSocket Server bound to `127.0.0.1`; do not expose it to the internet or LAN.
+4. The broadcaster Live Config page is a relay only. It forwards Streamer.bot output and does not calculate game results.
+5. A viewer may fake their own local display, but cannot change the broadcaster's saved data or other viewers' displays.
 
-## References
+## Working branches
 
-- [Twitch Extensions documentation](https://dev.twitch.tv/docs/extensions/)
-- [Twitch Extension PubSub reference](https://dev.twitch.tv/docs/extensions/reference/)
-- [Streamer.bot C# documentation](https://docs.streamer.bot/api/csharp/)
-- [Streamer.bot WebSocket documentation](https://docs.streamer.bot/api/websocket/)
+- `feature/server-authoritative-game-engine` — this repository.
+- `feature/display-only-catch-game` — the Twitch Extension repository.
