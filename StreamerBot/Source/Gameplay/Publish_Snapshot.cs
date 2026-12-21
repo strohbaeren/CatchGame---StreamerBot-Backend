@@ -1,0 +1,363 @@
+// Streamer.bot action: CatchGame - Publish Snapshot
+// Sends a read-only public snapshot to the broadcaster-side local relay.
+// The relay forwards this snapshot to viewers through Twitch Extension PubSub.
+
+using System;
+using System.IO;
+using System.Collections.Generic;
+using System.Globalization;
+using Newtonsoft.Json.Linq;
+
+public class CPHInline
+{
+    public bool Execute()
+    {
+        try
+        {
+            string dataFolder = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
+                "TwitchCatchGame", "Data"
+            );
+            string playersPath = Path.Combine(dataFolder, "players.json");
+            string configPath = Path.Combine(dataFolder, "config.json");
+            if (!File.Exists(playersPath) || !File.Exists(configPath))
+            {
+                CPH.LogWarn("Catch Game snapshot skipped: players.json or config.json is missing.");
+                return false;
+            }
+
+            JObject root = JObject.Parse(File.ReadAllText(playersPath));
+            JObject config = JObject.Parse(File.ReadAllText(configPath));
+            JObject players = root["players"] as JObject;
+            if (players == null)
+            {
+                CPH.LogWarn("Catch Game snapshot skipped: players object is missing.");
+                return false;
+            }
+
+            DateTimeOffset now = DateTimeOffset.UtcNow;
+            List<JObject> leaderboardRows = BuildLeaderboard(players);
+            Dictionary<string, int> leaderboardRanks = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < leaderboardRows.Count; i++)
+            {
+                string id = (string)leaderboardRows[i]["twitchUserId"] ?? "";
+                if (id.Length > 0) leaderboardRanks[id] = i + 1;
+            }
+
+            JArray publicPlayers = new JArray();
+            foreach (JProperty entry in players.Properties())
+            {
+                JObject player = entry.Value as JObject;
+                if (player == null) continue;
+
+                JObject progress = GetCatcherProgress(player, config);
+                string playerId = (string)player["twitchUserId"] ?? entry.Name;
+                int leaderboardRank = leaderboardRanks.ContainsKey(playerId) ? leaderboardRanks[playerId] : 0;
+
+                JObject publicProfile = new JObject
+                {
+                    ["twitchUserId"] = playerId,
+                    ["username"] = (string)player["username"] ?? "",
+                    ["displayName"] = (string)player["displayName"] ?? (string)player["username"] ?? "",
+                    ["successfulCatches"] = Math.Max(0L, ReadLong(player["successfulCatches"])),
+                    ["catcherLevel"] = progress["level"],
+                    ["mutationLuckMultiplier"] = progress["mutationLuckMultiplier"],
+                    ["mutationLuckPercent"] = progress["mutationLuckPercent"],
+                    ["catchesIntoLevel"] = progress["catchesIntoLevel"],
+                    ["catchesForLevel"] = progress["catchesForLevel"],
+                    ["catchesUntilNextLevel"] = progress["catchesUntilNextLevel"],
+                    ["progressPercent"] = progress["progressPercent"],
+                    ["nextLevel"] = progress["nextLevel"],
+                    ["rankName"] = GetRankName(player, config, now),
+                    ["activeTrait"] = GetTraitName(player["activeTrait"]),
+                    ["traitTier"] = GetTraitTier(GetTraitName(player["activeTrait"]), config),
+                    ["traitLastRolledUtc"] = player["traitLastRolledUtc"] == null ? JValue.CreateNull() : player["traitLastRolledUtc"].DeepClone(),
+                    ["leaderboardRank"] = leaderboardRank,
+                    ["collection"] = BuildPublicCollection(player["collection"] as JArray)
+                };
+                publicPlayers.Add(publicProfile);
+            }
+
+            JArray publicLeaderboard = new JArray();
+            int topCount = Math.Min(3, leaderboardRows.Count);
+            for (int i = 0; i < topCount; i++)
+            {
+                JObject row = leaderboardRows[i];
+                publicLeaderboard.Add(new JObject
+                {
+                    ["rank"] = i + 1,
+                    ["twitchUserId"] = row["twitchUserId"],
+                    ["displayName"] = row["displayName"],
+                    ["rarityPoints"] = row["rarityPoints"],
+                    ["uniqueCollectibles"] = row["uniqueCollectibles"]
+                });
+            }
+
+            JArray publicEvents = new JArray();
+            JArray events = root["events"] as JArray;
+            if (events != null)
+            {
+                int start = Math.Max(0, events.Count - 50);
+                for (int i = start; i < events.Count; i++)
+                    publicEvents.Add(events[i].DeepClone());
+            }
+
+            JObject catchCommand = config["catchCommand"] as JObject;
+            JObject mutationRates = catchCommand == null ? null : catchCommand["mutationChancePercent"] as JObject;
+            JObject publicConfig = new JObject
+            {
+                ["traitRollTiers"] = config["traits"] == null || config["traits"]["rollTiers"] == null
+                    ? new JArray() : config["traits"]["rollTiers"].DeepClone(),
+                ["mutationBaseChancePercent"] = mutationRates == null
+                    ? new JObject() : mutationRates.DeepClone()
+            };
+
+            JObject snapshot = new JObject
+            {
+                ["type"] = "snapshot",
+                ["version"] = 1,
+                ["snapshotId"] = now.ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture),
+                ["generatedAtUtc"] = now.ToString("o", CultureInfo.InvariantCulture),
+                ["players"] = publicPlayers,
+                ["leaderboard"] = publicLeaderboard,
+                ["events"] = publicEvents,
+                ["publicConfig"] = publicConfig
+            };
+            JObject envelope = new JObject
+            {
+                ["timeStamp"] = now.ToString("o", CultureInfo.InvariantCulture),
+                ["event"] = new JObject { ["source"] = "Custom", ["type"] = "CatchGameSnapshot" },
+                ["data"] = snapshot
+            };
+
+            CPH.WebsocketBroadcastJson(envelope.ToString(Newtonsoft.Json.Formatting.None));
+            CPH.LogInfo("Catch Game snapshot sent to local relay | Players: " + publicPlayers.Count +
+                " | Leaderboard entries: " + publicLeaderboard.Count +
+                " | Recent events: " + publicEvents.Count);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            CPH.LogError("Catch Game snapshot failed: " + ex.Message);
+            return false;
+        }
+    }
+
+    private List<JObject> BuildLeaderboard(JObject players)
+    {
+        List<JObject> rows = new List<JObject>();
+        foreach (JProperty entry in players.Properties())
+        {
+            JObject player = entry.Value as JObject;
+            if (player == null) continue;
+            JArray collection = player["collection"] as JArray;
+            double points = 0.0;
+            int uniqueCollectibles = 0;
+            if (collection != null)
+            {
+                uniqueCollectibles = collection.Count;
+                foreach (JToken itemToken in collection)
+                {
+                    JObject item = itemToken as JObject;
+                    if (item == null) continue;
+                    double odds = ReadDouble(item["combinedOddsDenominator"], 0.0);
+                    if (odds <= 0.0 || double.IsNaN(odds) || double.IsInfinity(odds))
+                        odds = ReadDouble(item["baseOddsDenominator"], 0.0);
+                    if (odds > 0.0 && !double.IsNaN(odds) && !double.IsInfinity(odds))
+                        points += odds;
+                }
+            }
+            rows.Add(new JObject
+            {
+                ["twitchUserId"] = (string)player["twitchUserId"] ?? entry.Name,
+                ["displayName"] = (string)player["displayName"] ?? (string)player["username"] ?? entry.Name,
+                ["rarityPoints"] = points,
+                ["uniqueCollectibles"] = uniqueCollectibles
+            });
+        }
+
+        rows.Sort(delegate(JObject left, JObject right)
+        {
+            return ReadDouble(right["rarityPoints"], 0.0).CompareTo(ReadDouble(left["rarityPoints"], 0.0));
+        });
+        return rows;
+    }
+
+    private JArray BuildPublicCollection(JArray collection)
+    {
+        JArray result = new JArray();
+        if (collection == null) return result;
+        foreach (JToken token in collection)
+        {
+            JObject item = token as JObject;
+            if (item == null) continue;
+            result.Add(new JObject
+            {
+                ["targetUserId"] = item["targetUserId"] == null ? JValue.CreateNull() : item["targetUserId"].DeepClone(),
+                ["username"] = (string)item["username"] ?? "",
+                ["displayName"] = (string)item["displayName"] ?? (string)item["username"] ?? "",
+                ["baseRarityTier"] = (string)item["baseRarityTier"] ?? "Unclassified",
+                ["baseOddsDenominator"] = ReadDouble(item["baseOddsDenominator"], 0.0),
+                ["combinedOddsDenominator"] = ReadDouble(item["combinedOddsDenominator"], ReadDouble(item["baseOddsDenominator"], 0.0)),
+                ["mutations"] = item["mutations"] == null ? new JArray() : item["mutations"].DeepClone(),
+                ["caughtAtUtc"] = item["caughtAtUtc"] == null ? JValue.CreateNull() : item["caughtAtUtc"].DeepClone()
+            });
+        }
+        return result;
+    }
+
+    private JObject GetCatcherProgress(JObject player, JObject config)
+    {
+        long catches = Math.Max(0L, ReadLong(player["successfulCatches"]));
+        JArray rows = config == null ? null : config["catcherProgression"] as JArray;
+        JObject selected = null;
+        JObject lastRow = null;
+        if (rows != null)
+        {
+            foreach (JToken token in rows)
+            {
+                JObject row = token as JObject;
+                if (row == null) continue;
+                lastRow = row;
+                if (catches >= ReadLong(row["catches"])) selected = row;
+                else break;
+            }
+        }
+
+        int level = selected == null ? 1 : (int)Math.Max(1L, ReadLong(selected["level"]));
+        long currentThreshold = selected == null ? 0L : Math.Max(0L, ReadLong(selected["catches"]));
+        double luckBonus = selected == null ? 0.0 : Math.Max(0.0, ReadDouble(selected["mutationLuck"], 0.0));
+        long lastThreshold = lastRow == null ? currentThreshold : Math.Max(0L, ReadLong(lastRow["catches"]));
+        int lastLevel = lastRow == null ? level : (int)Math.Max(1L, ReadLong(lastRow["level"]));
+
+        if (selected != null && lastRow != null && level == lastLevel && catches > lastThreshold)
+        {
+            long extraLevels = (catches - lastThreshold) / 5L;
+            level += (int)extraLevels;
+            luckBonus += extraLevels * 0.01;
+            currentThreshold = lastThreshold + (extraLevels * 5L);
+        }
+
+        long nextThreshold = currentThreshold + 5L;
+        if (rows != null)
+        {
+            foreach (JToken token in rows)
+            {
+                JObject row = token as JObject;
+                if (row == null) continue;
+                long required = ReadLong(row["catches"]);
+                if (required > catches)
+                {
+                    nextThreshold = required;
+                    break;
+                }
+            }
+        }
+
+        long catchesForLevel = Math.Max(1L, nextThreshold - currentThreshold);
+        long catchesIntoLevel = Math.Max(0L, catches - currentThreshold);
+        double progress = Math.Max(0.0, Math.Min(100.0, (catchesIntoLevel / (double)catchesForLevel) * 100.0));
+        return new JObject
+        {
+            ["level"] = level,
+            ["nextLevel"] = level + 1,
+            ["mutationLuckMultiplier"] = 1.0 + luckBonus,
+            ["mutationLuckPercent"] = luckBonus * 100.0,
+            ["catchesIntoLevel"] = catchesIntoLevel,
+            ["catchesForLevel"] = catchesForLevel,
+            ["catchesUntilNextLevel"] = Math.Max(0L, nextThreshold - catches),
+            ["progressPercent"] = progress
+        };
+    }
+
+    private string GetRankName(JObject player, JObject config, DateTimeOffset now)
+    {
+        JObject catchConfig = config == null ? null : config["catch"] as JObject;
+        JObject ranks = catchConfig == null ? null : catchConfig["difficultyMultipliers"] as JObject;
+        if (ReadBool(player["isBroadcaster"])) return "Broadcaster";
+
+        JObject subscription = player["subscription"] as JObject;
+        bool isSubscribed = subscription != null && ReadBool(subscription["isSubscribed"]);
+        DateTimeOffset paidThrough;
+        if (isSubscribed && TryDate((string)subscription["paidThroughUtc"], out paidThrough) && paidThrough <= now)
+            isSubscribed = false;
+        int tier = isSubscribed ? (int)ReadLong(subscription["currentTier"]) : 0;
+
+        JObject moderator = player["moderator"] as JObject;
+        string selected = "Follower";
+        double selectedMultiplier = ReadDouble(ranks == null ? null : ranks["Follower"], 1.0);
+        ChooseRank(ReadBool(moderator == null ? null : moderator["isHeadModerator"]), "HeadModerator", ranks, ref selected, ref selectedMultiplier);
+        ChooseRank(ReadBool(moderator == null ? null : moderator["isModerator"]), "Moderator", ranks, ref selected, ref selectedMultiplier);
+        if (tier == 3) ChooseRank(true, "Tier3Subscriber", ranks, ref selected, ref selectedMultiplier);
+        else if (tier == 2) ChooseRank(true, "Tier2Subscriber", ranks, ref selected, ref selectedMultiplier);
+        else if (tier == 1) ChooseRank(true, "Tier1Subscriber", ranks, ref selected, ref selectedMultiplier);
+        ChooseRank(ReadBool(player["isVip"]), "VIP", ranks, ref selected, ref selectedMultiplier);
+        return selected;
+    }
+
+    private void ChooseRank(bool applies, string name, JObject ranks, ref string selected, ref double selectedMultiplier)
+    {
+        if (!applies || ranks == null || ranks[name] == null) return;
+        double multiplier = ReadDouble(ranks[name], 1.0);
+        if (multiplier > selectedMultiplier)
+        {
+            selected = name;
+            selectedMultiplier = multiplier;
+        }
+    }
+
+    private string GetTraitName(JToken token)
+    {
+        if (token == null || token.Type == JTokenType.Null) return "None";
+        if (token.Type == JTokenType.String) return token.ToString();
+        JObject obj = token as JObject;
+        if (obj != null)
+            return (string)obj["name"] ?? (string)obj["trait"] ?? (string)obj["traitName"] ?? "None";
+        return token.ToString();
+    }
+
+    private string GetTraitTier(string traitName, JObject config)
+    {
+        if (string.IsNullOrWhiteSpace(traitName) || traitName == "None") return "None";
+        JObject traits = config == null ? null : config["traits"] as JObject;
+        JArray tiers = traits == null ? null : traits["rollTiers"] as JArray;
+        if (tiers == null) return "Unknown";
+        foreach (JToken token in tiers)
+        {
+            JObject tier = token as JObject;
+            JArray names = tier == null ? null : tier["traits"] as JArray;
+            if (names == null) continue;
+            foreach (JToken name in names)
+                if (string.Equals(name.ToString(), traitName, StringComparison.OrdinalIgnoreCase))
+                    return (string)tier["name"] ?? "Unknown";
+        }
+        return "Unknown";
+    }
+
+    private bool ReadBool(JToken token)
+    {
+        if (token == null) return false;
+        bool value;
+        return bool.TryParse(token.ToString(), out value) && value;
+    }
+
+    private long ReadLong(JToken token)
+    {
+        if (token == null) return 0L;
+        long value;
+        return long.TryParse(token.ToString(), NumberStyles.Any, CultureInfo.InvariantCulture, out value) ? value : 0L;
+    }
+
+    private double ReadDouble(JToken token, double fallback)
+    {
+        if (token == null) return fallback;
+        double value;
+        return double.TryParse(token.ToString(), NumberStyles.Any, CultureInfo.InvariantCulture, out value) &&
+            !double.IsNaN(value) && !double.IsInfinity(value) ? value : fallback;
+    }
+
+    private bool TryDate(string value, out DateTimeOffset date)
+    {
+        return DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out date);
+    }
+}
