@@ -108,6 +108,7 @@ assert "1.0 + mutationLuckBonus" in execute_catch
 assert 'mutation == "Just_" ? 1.0' in execute_catch
 assert '? 5.0' in execute_catch
 assert "PublishCatchGameEvent" in execute_catch
+assert '["event"] = eventType' in execute_catch
 assert '["events"]' in execute_catch
 assert "Catch chance:" not in execute_catch
 
@@ -116,7 +117,7 @@ difficulty = (ROOT / "StreamerBot/Source/Gameplay/Calculate_Catch_Difficulty.cs"
 assert "0.03426" in difficulty
 snapshot_source = (ROOT / "StreamerBot/Source/Gameplay/Publish_Snapshot.cs").read_text(encoding="utf-8")
 assert '["type"] = "snapshot"' in snapshot_source
-assert '["type"] = "CatchGameSnapshot"' in snapshot_source
+assert '["event"] = "CatchGameSnapshot"' in snapshot_source
 assert "mutationLuckMultiplier" in snapshot_source
 assert "uniquePeople" in snapshot_source
 assert "CPH.WebsocketBroadcastJson" in snapshot_source
