@@ -187,13 +187,16 @@ public class CPHInline
                     EnsureModeratorData(player);
 
                 // Keep actual Twitch roles separate from cumulative tenure.
-                bool shouldBeMod = modIds.Contains(id);
-                bool shouldBeHeadMod = headIds.Contains(id);
                 bool shouldBeBroadcaster = string.Equals(
                     id,
                     broadcasterId,
                     StringComparison.OrdinalIgnoreCase
                 );
+                // TwitchGetMods may include the broadcaster. Keep the actual
+                // Moderator role flag false for the broadcaster; tenure is
+                // handled independently below.
+                bool shouldBeMod = modIds.Contains(id) && !shouldBeBroadcaster;
+                bool shouldBeHeadMod = headIds.Contains(id);
 
                 moderator["isModerator"] = shouldBeMod;
                 moderator["isHeadModerator"] = shouldBeHeadMod;
@@ -233,6 +236,12 @@ public class CPHInline
                     shouldBeBroadcaster,
                     now
                 );
+
+                // Repair nested historical tenure: Broadcaster time is also
+                // Head Moderator and Moderator time; Head Moderator time is
+                // also Moderator time. Active session start dates are aligned
+                // so the live portion is counted only once and at every lower tier.
+                EnsureCumulativeTenure(moderator);
 
                 player["isVip"] = vipIds.Contains(id);
                 player["isBroadcaster"] = shouldBeBroadcaster;
@@ -398,6 +407,50 @@ public class CPHInline
             moderator["broadcasterLastUpdatedUtc"] = JValue.CreateNull();
 
         return moderator;
+    }
+
+    private void EnsureCumulativeTenure(JObject data)
+    {
+        long moderatorSeconds = Math.Max(0L, (long?)data["moderatorSeconds"] ?? 0L);
+        long headSeconds = Math.Max(0L, (long?)data["headModeratorSeconds"] ?? 0L);
+        long broadcasterSeconds = Math.Max(0L, (long?)data["broadcasterSeconds"] ?? 0L);
+
+        headSeconds = Math.Max(headSeconds, broadcasterSeconds);
+        moderatorSeconds = Math.Max(moderatorSeconds, headSeconds);
+
+        data["moderatorSeconds"] = moderatorSeconds;
+        data["headModeratorSeconds"] = headSeconds;
+
+        bool broadcasterActive = (bool?)data["isBroadcaster"] ?? false;
+        bool headActive = ((bool?)data["headModeratorTenureActive"] ?? false) || broadcasterActive;
+        bool moderatorActive = ((bool?)data["moderatorTenureActive"] ?? false) ||
+            ((bool?)data["isModerator"] ?? false) || headActive;
+
+        data["headModeratorTenureActive"] = headActive;
+        data["moderatorTenureActive"] = moderatorActive;
+
+        if (broadcasterActive)
+            AlignEarlierStart(data, "headModeratorStartedUtc", "broadcasterStartedUtc");
+        if (headActive)
+            AlignEarlierStart(data, "moderatorStartedUtc", "headModeratorStartedUtc");
+    }
+
+    private void AlignEarlierStart(JObject data, string primaryField, string lowerField)
+    {
+        string primaryText = (string)data[primaryField];
+        string lowerText = (string)data[lowerField];
+        DateTimeOffset primary;
+        DateTimeOffset lower;
+
+        bool hasPrimary = !string.IsNullOrWhiteSpace(primaryText) &&
+            DateTimeOffset.TryParse(primaryText, out primary);
+        bool hasLower = !string.IsNullOrWhiteSpace(lowerText) &&
+            DateTimeOffset.TryParse(lowerText, out lower);
+
+        if (!hasPrimary && hasLower)
+            data[primaryField] = lower.ToString("o");
+        else if (hasPrimary && hasLower && lower < primary)
+            data[primaryField] = lower.ToString("o");
     }
 
     private void UpdateTenure(
