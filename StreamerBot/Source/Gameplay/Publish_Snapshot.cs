@@ -11,6 +11,8 @@ using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Text;
+using System.IO.Compression;
 using Newtonsoft.Json.Linq;
 
 public class CPHInline
@@ -33,6 +35,25 @@ public class CPHInline
 
             JObject root = JObject.Parse(File.ReadAllText(playersPath));
             JObject config = JObject.Parse(File.ReadAllText(configPath));
+            JObject pubsubSettings = config["extensionPubSub"] as JObject;
+            if (pubsubSettings == null)
+            {
+                config["extensionPubSub"] = new JObject
+                {
+                    ["enabled"] = false,
+                    ["clientId"] = "",
+                    ["ownerUserId"] = "",
+                    ["broadcasterId"] = "",
+                    ["sharedSecretBase64"] = ""
+                };
+                File.Copy(configPath, configPath + ".bak", true);
+                File.WriteAllText(configPath, config.ToString());
+                CPH.LogInfo("Catch Game PubSub settings were added to config.json. Add your private Twitch Extension credentials and set enabled to true.");
+                return true;
+            }
+            if (!ReadBool(pubsubSettings["enabled"]))
+                return true;
+
             JObject players = root["players"] as JObject;
             if (players == null)
             {
@@ -133,16 +154,43 @@ public class CPHInline
                 ["events"] = publicEvents,
                 ["publicConfig"] = publicConfig
             };
-            JObject envelope = new JObject
+            byte[] snapshotBytes = Encoding.UTF8.GetBytes(snapshot.ToString(Newtonsoft.Json.Formatting.None));
+            byte[] compressedBytes;
+            using (MemoryStream output = new MemoryStream())
             {
-                ["event"] = "CatchGameSnapshot",
-                ["data"] = snapshot
-            };
+                using (GZipStream gzip = new GZipStream(output, CompressionMode.Compress, true))
+                    gzip.Write(snapshotBytes, 0, snapshotBytes.Length);
+                compressedBytes = output.ToArray();
+            }
 
-            CPH.WebsocketBroadcastJson(envelope.ToString(Newtonsoft.Json.Formatting.None));
-            CPH.LogInfo("Catch Game snapshot sent to local relay | Players: " + publicPlayers.Count +
+            string encodedSnapshot = Convert.ToBase64String(compressedBytes);
+            const int chunkSize = 2800;
+            int chunkTotal = (int)Math.Ceiling(encodedSnapshot.Length / (double)chunkSize);
+            for (int chunkIndex = 0; chunkIndex < chunkTotal; chunkIndex++)
+            {
+                int start = chunkIndex * chunkSize;
+                int length = Math.Min(chunkSize, encodedSnapshot.Length - start);
+                JObject chunk = new JObject
+                {
+                    ["kind"] = "catchgame.snapshot.chunk",
+                    ["snapshotId"] = (string)snapshot["snapshotId"],
+                    ["index"] = chunkIndex,
+                    ["total"] = chunkTotal,
+                    ["encoding"] = "gzip+base64",
+                    ["data"] = encodedSnapshot.Substring(start, length)
+                };
+                CPH.SetArgument("pubsubMessage", chunk.ToString(Newtonsoft.Json.Formatting.None));
+                if (!CPH.RunAction("CatchGame - Publish PubSub Message", true))
+                {
+                    CPH.LogWarn("Catch Game snapshot stopped: Twitch PubSub chunk " +
+                        (chunkIndex + 1) + " of " + chunkTotal + " failed.");
+                    return false;
+                }
+            }
+
+            CPH.LogInfo("Catch Game snapshot published through Twitch Extension PubSub | Players: " + publicPlayers.Count +
                 " | Leaderboard entries: " + publicLeaderboard.Count +
-                " | Recent events: " + publicEvents.Count);
+                " | Recent events: " + publicEvents.Count + " | Chunks: " + chunkTotal);
             return true;
         }
         catch (Exception ex)
@@ -162,7 +210,7 @@ public class CPHInline
             JArray collection = player["collection"] as JArray;
             double points = 0.0;
             int uniqueCollectibles = collection == null ? 0 : collection.Count;
-            HashSet<string> uniquePeople = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            List<string> uniquePeople = new List<string>();
             if (collection != null)
             {
                 foreach (JToken itemToken in collection)
@@ -170,7 +218,7 @@ public class CPHInline
                     JObject item = itemToken as JObject;
                     if (item == null) continue;
                     string targetId = (string)item["targetUserId"] ?? (string)item["username"] ?? "";
-                    if (!string.IsNullOrWhiteSpace(targetId)) uniquePeople.Add(targetId);
+                    if (!string.IsNullOrWhiteSpace(targetId)) AddUnique(uniquePeople, targetId);
                     double odds = ReadDouble(item["combinedOddsDenominator"], 0.0);
                     if (odds <= 0.0 || double.IsNaN(odds) || double.IsInfinity(odds))
                         odds = ReadDouble(item["baseOddsDenominator"], 0.0);
@@ -218,10 +266,17 @@ public class CPHInline
         return result;
     }
 
+    private void AddUnique(List<string> values, string value)
+    {
+        foreach (string existing in values)
+            if (string.Equals(existing, value, StringComparison.OrdinalIgnoreCase)) return;
+        values.Add(value);
+    }
+
     private JObject GetCollectionSummary(JArray collection)
     {
         int count = collection == null ? 0 : collection.Count;
-        HashSet<string> uniqueTargets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        List<string> uniqueTargets = new List<string>();
         double rarestDenominator = 0.0;
         if (collection != null)
         {
@@ -230,7 +285,7 @@ public class CPHInline
                 JObject item = token as JObject;
                 if (item == null) continue;
                 string targetId = (string)item["targetUserId"] ?? (string)item["username"] ?? "";
-                if (!string.IsNullOrWhiteSpace(targetId)) uniqueTargets.Add(targetId);
+                if (!string.IsNullOrWhiteSpace(targetId)) AddUnique(uniqueTargets, targetId);
                 double denominator = ReadDouble(item["combinedOddsDenominator"], ReadDouble(item["baseOddsDenominator"], 0.0));
                 if (denominator > rarestDenominator && !double.IsInfinity(denominator) && !double.IsNaN(denominator))
                     rarestDenominator = denominator;
