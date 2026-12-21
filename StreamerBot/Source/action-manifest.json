@@ -893,5 +893,23 @@
     "precompile": false,
     "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
     "enabled": true
+  },
+  {
+    "actionName": "CatchGame - Admin - CGSilent",
+    "actionId": "a0c4e71b-0d5c-4b92-8d8e-39c3c4e9f9a0",
+    "sourceFile": "StreamerBot/Source/Administration/Admin_CGSilent.cs",
+    "subActionIndex": 0,
+    "references": [
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\mscorlib.dll",
+      ".\\Newtonsoft.Json.dll",
+      "..\\..\\..\\..\\Windows\\Microsoft.NET\\Framework64\\v4.0.30319\\System.dll"
+    ],
+    "precompile": false,
+    "queue": "29e87492-5dd6-485b-b8ef-d645aa392236",
+    "enabled": true,
+    "commandId": "b7d0c4d3-6a1a-4b9e-bf0a-9a6e6c6f2d3e",
+    "commandName": "CGSilent",
+    "commandText": "!cgsilent",
+    "triggerId": "e8d8d8c0-2f88-44f8-93a0-7e9e1a3b6c5d"
   }
 ]
