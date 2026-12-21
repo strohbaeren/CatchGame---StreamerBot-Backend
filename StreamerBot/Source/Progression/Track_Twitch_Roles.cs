@@ -45,10 +45,17 @@ public class CPHInline
                 }
 
                 JObject player = GetOrCreatePlayer(players, userId, username, displayName, now);
+                JObject moderator = player["moderator"] as JObject;
                 bool active = eventName == "TwitchModeratorAdded";
-                UpdateTenure(player["moderator"] as JObject, "isModerator", "moderatorSeconds", "moderatorStartedUtc", "moderatorLastUpdatedUtc", active, now);
+                bool isBroadcaster = ReadBool(player["isBroadcaster"]) || ReadBool(moderator["isBroadcaster"]);
+                bool isHeadModerator = ReadBool(moderator["isHeadModerator"]);
+                moderator["isModerator"] = active && !isBroadcaster;
+                UpdateTenure(moderator, "moderatorTenureActive", "moderatorSeconds", "moderatorStartedUtc", "moderatorLastUpdatedUtc",
+                    active || isHeadModerator || isBroadcaster, now);
+                EnsureCumulativeTenure(moderator);
                 updates++;
-                CPH.LogInfo("Moderator status updated | " + username + " | Active: " + active);
+                CPH.LogInfo("Moderator status updated | " + username + " | Role active: " + (active && !isBroadcaster) +
+                    " | Cumulative tenure active: " + (active || isHeadModerator || isBroadcaster));
             }
             // Twitch VIP changes
             else if (eventName == "TwitchVipAdded" || eventName == "TwitchVipRemoved")
@@ -102,7 +109,14 @@ public class CPHInline
                     }
 
                     JObject player = GetOrCreatePlayer(players, userId, username, displayName, now);
-                    UpdateTenure(player["moderator"] as JObject, "isHeadModerator", "headModeratorSeconds", "headModeratorStartedUtc", "headModeratorLastUpdatedUtc", active, now);
+                    JObject moderator = player["moderator"] as JObject;
+                    bool isBroadcaster = ReadBool(player["isBroadcaster"]) || ReadBool(moderator["isBroadcaster"]);
+                    moderator["isHeadModerator"] = active;
+                    UpdateTenure(moderator, "headModeratorTenureActive", "headModeratorSeconds", "headModeratorStartedUtc", "headModeratorLastUpdatedUtc",
+                        active || isBroadcaster, now);
+                    UpdateTenure(moderator, "moderatorTenureActive", "moderatorSeconds", "moderatorStartedUtc", "moderatorLastUpdatedUtc",
+                        ReadBool(moderator["isModerator"]) || active || isBroadcaster, now);
+                    EnsureCumulativeTenure(moderator);
                     updates++;
                     CPH.LogInfo("Head moderator status updated | " + username + " | Active: " + active);
                 }
@@ -124,8 +138,12 @@ public class CPHInline
 
                 JObject player = GetOrCreatePlayer(players, userId, username, displayName, now);
                 JObject mod = player["moderator"] as JObject;
-                // A Modiversary means this person is currently a moderator.
-                UpdateTenure(mod, "isModerator", "moderatorSeconds", "moderatorStartedUtc", "moderatorLastUpdatedUtc", true, now);
+                // A Modiversary means this person has Moderator tenure. A
+                // broadcaster is not labelled as a Moderator, but still earns
+                // the cumulative Moderator tenure.
+                bool isBroadcaster = ReadBool(player["isBroadcaster"]) || ReadBool(mod["isBroadcaster"]);
+                mod["isModerator"] = !isBroadcaster;
+                UpdateTenure(mod, "moderatorTenureActive", "moderatorSeconds", "moderatorStartedUtc", "moderatorLastUpdatedUtc", true, now);
                 long reportedSeconds = (long)(months * 30.436875 * 24 * 60 * 60);
                 string startText = (string)mod["moderatorStartedUtc"];
                 long currentSessionSeconds = GetElapsedSeconds(startText, now);
@@ -139,6 +157,7 @@ public class CPHInline
                 }
 
                 mod["moderatorLastUpdatedUtc"] = now.ToString("o");
+                EnsureCumulativeTenure(mod);
                 updates++;
                 CPH.LogInfo("Modiversary processed | " + username + " | Reported months: " + months);
             }
@@ -248,6 +267,49 @@ public class CPHInline
         if (player["collection"] == null)
             player["collection"] = new JArray();
         return player;
+    }
+
+    private void EnsureCumulativeTenure(JObject data)
+    {
+        long moderatorSeconds = Math.Max(0L, (long?)data["moderatorSeconds"] ?? 0L);
+        long headSeconds = Math.Max(0L, (long?)data["headModeratorSeconds"] ?? 0L);
+        long broadcasterSeconds = Math.Max(0L, (long?)data["broadcasterSeconds"] ?? 0L);
+
+        headSeconds = Math.Max(headSeconds, broadcasterSeconds);
+        moderatorSeconds = Math.Max(moderatorSeconds, headSeconds);
+        data["moderatorSeconds"] = moderatorSeconds;
+        data["headModeratorSeconds"] = headSeconds;
+
+        bool broadcasterActive = ReadBool(data["isBroadcaster"]);
+        bool headActive = ReadBool(data["headModeratorTenureActive"]) || ReadBool(data["isHeadModerator"]) || broadcasterActive;
+        bool moderatorActive = ReadBool(data["moderatorTenureActive"]) || ReadBool(data["isModerator"]) || headActive;
+        data["headModeratorTenureActive"] = headActive;
+        data["moderatorTenureActive"] = moderatorActive;
+
+        if (broadcasterActive)
+            AlignEarlierStart(data, "headModeratorStartedUtc", "broadcasterStartedUtc");
+        if (headActive)
+            AlignEarlierStart(data, "moderatorStartedUtc", "headModeratorStartedUtc");
+    }
+
+    private void AlignEarlierStart(JObject data, string primaryField, string lowerField)
+    {
+        string primaryText = (string)data[primaryField];
+        string lowerText = (string)data[lowerField];
+        DateTimeOffset primary;
+        DateTimeOffset lower;
+        bool hasPrimary = !string.IsNullOrWhiteSpace(primaryText) && DateTimeOffset.TryParse(primaryText, out primary);
+        bool hasLower = !string.IsNullOrWhiteSpace(lowerText) && DateTimeOffset.TryParse(lowerText, out lower);
+        if (!hasPrimary && hasLower)
+            data[primaryField] = lower.ToString("o");
+        else if (hasPrimary && hasLower && lower < primary)
+            data[primaryField] = lower.ToString("o");
+    }
+
+    private bool ReadBool(JToken token)
+    {
+        bool value;
+        return token != null && bool.TryParse(token.ToString(), out value) && value;
     }
 
     private void UpdateTenure(JObject data, string activeField, string secondsField, string startedField, string updatedField, bool active, DateTimeOffset now)
