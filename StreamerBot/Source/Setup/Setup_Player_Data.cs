@@ -77,7 +77,7 @@ public class CPHInline
                 configChanged = MigrateMutationBonusesToCatcher(config);
                 configChanged |= MergeMissing(config, defaults);
                 configChanged |= MigrateMutationBonusesToCatcher(config);
-                configChanged |= MigrateFinalizedRules(config);
+                configChanged |= MigrateFinalizedRules(config, defaults);
 
                 // Required tables cannot be empty: restore only empty required tables from defaults.
                 configChanged |= RestoreEmptyArray(config, defaults, "followAge");
@@ -316,7 +316,7 @@ public class CPHInline
         current[path[path.Length - 1]] = value;
     }
 
-    private bool MigrateFinalizedRules(JObject config)
+    private bool MigrateFinalizedRules(JObject config, JObject defaults)
     {
         if (config == null) return false;
         bool changed = false;
@@ -344,6 +344,21 @@ public class CPHInline
             changed = true;
         }
 
+        JObject defaultTraits = defaults == null ? null : defaults["traits"] as JObject;
+        JArray currentRollTiers = traits == null ? null : traits["rollTiers"] as JArray;
+        if (IsLegacyTraitRollTable(currentRollTiers) && defaultTraits != null && defaultTraits["rollTiers"] is JArray)
+        {
+            traits["rollTiers"] = defaultTraits["rollTiers"].DeepClone();
+            changed = true;
+        }
+
+        JObject currentByRarity = traits == null ? null : traits["traitsByRarity"] as JObject;
+        if (IsLegacyTraitsByRarity(currentByRarity) && defaultTraits != null && defaultTraits["traitsByRarity"] is JObject)
+        {
+            traits["traitsByRarity"] = defaultTraits["traitsByRarity"].DeepClone();
+            changed = true;
+        }
+
         JObject mutationBonuses = traits == null ? null : traits["mutationBonuses"] as JObject;
         if (mutationBonuses != null && mutationBonuses["Unobtainable"] != null)
         {
@@ -367,6 +382,54 @@ public class CPHInline
             changed |= ReplaceLegacyNumber(mutations, "Just_", 0.05, 0.0005);
 
         return changed;
+    }
+
+    private bool IsLegacyTraitRollTable(JArray rows)
+    {
+        if (rows == null || rows.Count != 6) return false;
+        string[] names = new string[] { "Common", "Uncommon", "Rare", "Epic", "Legendary", "Mythic" };
+        double[] chances = new double[] { 50.0, 25.0, 15.0, 7.0, 2.0, 1.0 };
+        string[][] traits = new string[][]
+        {
+            new string[] { "Prismatic", "Blessed" },
+            new string[] { "Golden Soul" },
+            new string[] { "Voidborn", "Celestial Bloodline" },
+            new string[] { "Unstable", "Legendary" },
+            new string[] { "Elusive" },
+            new string[] { "Critical" }
+        };
+        for (int i = 0; i < rows.Count; i++)
+        {
+            JObject row = rows[i] as JObject;
+            JArray rowTraits = row == null ? null : row["traits"] as JArray;
+            if (row == null || rowTraits == null ||
+                !string.Equals((string)row["name"], names[i], StringComparison.OrdinalIgnoreCase) ||
+                Math.Abs(ReadNumber(row["chance"]) - chances[i]) > 0.000001 ||
+                rowTraits.Count != traits[i].Length) return false;
+            for (int j = 0; j < rowTraits.Count; j++)
+                if (!string.Equals((string)rowTraits[j], traits[i][j], StringComparison.OrdinalIgnoreCase))
+                    return false;
+        }
+        return true;
+    }
+
+    private bool IsLegacyTraitsByRarity(JObject byRarity)
+    {
+        if (byRarity == null) return false;
+        return HasTraitInTier(byRarity, "Common", "Blessed") &&
+            HasTraitInTier(byRarity, "Uncommon", "Golden Soul") &&
+            HasTraitInTier(byRarity, "Rare", "Celestial Bloodline") &&
+            HasTraitInTier(byRarity, "Epic", "Legendary") &&
+            HasTraitInTier(byRarity, "Legendary", "Elusive");
+    }
+
+    private bool HasTraitInTier(JObject byRarity, string tier, string trait)
+    {
+        JArray values = byRarity[tier] as JArray;
+        if (values == null) return false;
+        foreach (JToken value in values)
+            if (string.Equals((string)value, trait, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
     }
 
     private bool ReplaceLegacyNumber(JObject obj, string key, double oldValue, double newValue)
